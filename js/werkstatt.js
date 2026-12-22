@@ -5,10 +5,16 @@
 const $ = (id) => document.getElementById(id);
 const icon = (n, cls = '') => '<svg class="' + cls + '"><use href="#i-' + n + '"/></svg>';
 
-const shop = { cat: 'body', model: null, grow: {}, yaw: .5, spin: 0, drag: null, launch: 0, sparks: [], focus: 0 };
+const shop = { cat: 'body', model: null, grow: {}, yaw: .5, spin: 0, drag: null, launch: 0, sparks: [], who: 0 };
 
-function ready() { return NEEDED.every(k => save.build[k]); }
-const isOn = (p) => p.cat === 'def' ? save.build.def.includes(p.id) : save.build[p.cat] === p.id;
+// Bauplan und Farbe des Spielers, der gerade baut
+const buildOf = (w) => w ? save.build2 : save.build, paintOf = (w) => w ? save.paint2 : save.paint;
+const B = () => buildOf(shop.who), P = () => paintOf(shop.who);
+const crew = () => save.two ? [0, 1] : [0];
+
+const complete = (w) => NEEDED.every(k => buildOf(w)[k]);
+const ready = () => crew().every(complete);
+const isOn = (p) => p.cat === 'def' ? B().def.includes(p.id) : B()[p.cat] === p.id;
 const owns = (p) => p.price === 0 || !!save.own[p.key];
 
 function openShop() {
@@ -20,18 +26,18 @@ function openShop() {
   if (!fresh) nextMissing();
   refreshShop(true);
 }
-function nextMissing() { const m = NEEDED.find(k => !save.build[k]); if (m) shop.cat = m; }
+function nextMissing() { const m = NEEDED.find(k => !B()[k]); if (m) shop.cat = m; }
 
 function refreshShop(full) {
-  shop.model = planeModel(save.build);
+  shop.model = planeModel(B());
   $('sCoins').textContent = save.coins;
-  const paint = PAINTS[save.paint];
+  const paint = PAINTS[P()];
   $('tabs').innerHTML = CATS.map(c => {
-    const done = c.k === 'def' ? save.build.def.length : save.build[c.k];
+    const done = c.k === 'def' ? B().def.length : B()[c.k];
     return '<button role="tab" data-k="' + c.k + '" aria-selected="' + (c.k === shop.cat) + '" class="' + (!done && NEEDED.includes(c.k) && c.k !== shop.cat ? 'todo' : '') + '"><canvas></canvas>' + c.name + (done ? icon('check', 'ok') : '') + '</button>';
   }).join('');
   for (const b of $('tabs').children) {
-    const k = b.dataset.k, id = k === 'def' ? 'schild' : save.build[k] || PARTS[k][0].id, p = PART[k + '.' + id];
+    const k = b.dataset.k, id = k === 'def' ? 'schild' : B()[k] || PARTS[k][0].id, p = PART[k + '.' + id];
     drawThumb(b.firstChild, p.faces(DEFAULT_M), p.dyn && ((t) => p.dyn(DEFAULT_M, t).filter(f => !f.pilot)), paint);
   }
   const x = $('cards').scrollLeft;
@@ -44,19 +50,34 @@ function refreshShop(full) {
   for (const b of $('cards').querySelectorAll('.card')) { const p = PART[b.dataset.key]; drawThumb(b.querySelector('canvas'), p.faces(DEFAULT_M), p.dyn && ((t) => p.dyn(DEFAULT_M, t)), paint); }
   $('cards').scrollLeft = full ? 0 : x;
 
-  const s = planeStats(save.build), pips = (n) => '<span>' + Array.from({ length: 8 }, (_, i) => '<i class="' + (i < n ? 'on' : '') + '"></i>').join('') + '</span>';
-  $('stats').hidden = !save.build.body;
-  $('stats').innerHTML = [['Herzen', s.hp], ['Tempo', save.build.eng ? 2 + (s.speed - 205) / 19 : 0], ['Wendig', save.build.wing || save.build.tail ? 2 + (s.omega - 2.5) * 3.75 : 0], ['Laser', s.gun ? s.gun.pow : 0]]
+  const s = planeStats(B()), pips = (n) => '<span>' + Array.from({ length: 8 }, (_, i) => '<i class="' + (i < n ? 'on' : '') + '"></i>').join('') + '</span>';
+  $('stats').hidden = !B().body;
+  $('stats').innerHTML = [['Herzen', s.hp], ['Tempo', B().eng ? 2 + (s.speed - 205) / 19 : 0], ['Wendig', B().wing || B().tail ? 2 + (s.omega - 2.5) * 3.75 : 0], ['Laser', s.gun ? s.gun.pow : 0]]
     .map(([n, v]) => '<div>' + n + pips(Math.round(v)) + '</div>').join('');
-  $('paint').innerHTML = PAINTS.map((p, i) => '<button aria-label="' + p.name + '" aria-pressed="' + (i === save.paint) + '" style="background-color:' + rgb(p.p[0]) + (p.rainbow ? ';background-image:conic-gradient(#ff6a6a,#ffe35c,#6bff8d,#5cd8ff,#c08bff,#ff6a6a)' : '') + '"></button>').join('');
+  $('paint').innerHTML = PAINTS.map((p, i) => '<button aria-label="' + p.name + '" aria-pressed="' + (i === P()) + '" style="background-color:' + rgb(p.p[0]) + (p.rainbow ? ';background-image:conic-gradient(#ff6a6a,#ffe35c,#6bff8d,#5cd8ff,#c08bff,#ff6a6a)' : '') + '"></button>').join('');
 
-  const empty = !CATS.some(c => c.k === 'def' ? save.build.def.length : save.build[c.k]);
+  const empty = !CATS.some(c => c.k === 'def' ? B().def.length : B()[c.k]);
   $('paint').hidden = $('bNew').hidden = empty;
   $('bFly').hidden = !ready();
-  const miss = NEEDED.find(k => !save.build[k]);
-  $('hint').hidden = !miss;
-  $('hint').textContent = empty ? 'Das ist dein Laserpunkt. Tippe auf einen Rumpf!' : miss ? 'Jetzt fehlt noch: ' + CATS.find(c => c.k === miss).name : '';
+  const miss = NEEDED.find(k => !B()[k]);
+  const other = 1 - shop.who, wait = save.two && !miss && !complete(other);
+  $('hint').hidden = !miss && !wait;
+  document.body.classList.toggle('two', save.two);
+  [...$('mode').children].forEach((b, i) => b.setAttribute('aria-pressed', (i === 1) === save.two));
+  if (save.two) for (const b of document.querySelectorAll('.who')) {
+    const w = +b.dataset.w, m = planeModel(buildOf(w));
+    b.innerHTML = (w + 1) + '<canvas></canvas>'; b.setAttribute('aria-label', 'Spieler ' + (w + 1)); b.setAttribute('aria-pressed', w === shop.who);
+    b.classList.toggle('todo', wait && w === other);
+    const pp = PAINTS[paintOf(w)], fs = m.parts.flatMap(p => p.faces);
+    if (fs.length) drawThumb(b.lastChild, fs, null, pp); else b.lastChild.style.background = 'radial-gradient(circle, #fff 5%, ' + rgb(pp.p[0]) + ' 14%, transparent 42%)';
+  }
+  $('hint').textContent = empty ? 'Das ist dein Laserpunkt. Tippe auf einen Rumpf!' : miss ? 'Jetzt fehlt noch: ' + CATS.find(c => c.k === miss).name : wait ? 'Super! Jetzt baut Spieler ' + (other + 1) + '!' : '';
 }
+
+function setMode(two) { save.two = two; if (!two) shop.who = 0; sfx.tick(); store(); shop.grow = {}; shop.cat = 'body'; nextMissing(); refreshShop(true); if (two) say('Zwei Spieler!'); }
+function setWho(w) { shop.who = w; shop.grow = {}; sfx.tick(); shop.cat = 'body'; nextMissing(); refreshShop(true); say('Spieler ' + (w + 1)); }
+[...$('mode').children].forEach((b, i) => { b.onclick = () => { setMode(i === 1); b.blur(); }; });
+for (const b of document.querySelectorAll('.who')) b.onclick = () => { setWho(+b.dataset.w); b.blur(); };
 
 function selectCat(k) {
   for (const p of PARTS[shop.cat]) delete save.fresh[p.key];
@@ -72,14 +93,14 @@ function usePart(p, el) {
     save.coins -= p.price; save.own[p.key] = 1; sfx.buy();
   }
   delete save.fresh[p.key];
-  const wasReady = ready();
+  const was = complete(shop.who);
   if (p.cat === 'def') {
-    const i = save.build.def.indexOf(p.id);
-    if (i >= 0) { save.build.def.splice(i, 1); sfx.tick(); } else { save.build.def.push(p.id); startGrow(p); }
-  } else if (save.build[p.cat] === p.id) { save.build[p.cat] = null; sfx.tick(); }
-  else { save.build[p.cat] = p.id; startGrow(p); }
-  if (isOn(p) && !wasReady) {
-    if (ready()) { shop.cat = save.build.gun ? shop.cat : 'gun'; setTimeout(() => { if (scene === 'shop') { sfx.win(); say('Flugbereit!'); } }, 1300); }
+    const i = B().def.indexOf(p.id);
+    if (i >= 0) { B().def.splice(i, 1); sfx.tick(); } else { B().def.push(p.id); startGrow(p); }
+  } else if (B()[p.cat] === p.id) { B()[p.cat] = null; sfx.tick(); }
+  else { B()[p.cat] = p.id; startGrow(p); }
+  if (isOn(p) && !was) {
+    if (complete(shop.who)) { shop.cat = B().gun ? shop.cat : 'gun'; setTimeout(() => { if (scene === 'shop' && !shop.launch) { sfx.win(); say(ready() ? 'Flugbereit!' : 'Super! Jetzt baut Spieler ' + (2 - shop.who) + '!'); } }, 1300); }
     else nextMissing();
   }
   store();
@@ -89,7 +110,7 @@ function startGrow(p) { shop.grow = { [p.key]: 0 }; sfx.build(); say(p.name); }
 
 // ---- Bedienung: antippen oder aufs Flugzeug ziehen ----
 $('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) selectCat(b.dataset.k); });
-$('paint').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; save.paint = [...$('paint').children].indexOf(b); sfx.tick(); store(); refreshShop(); });
+$('paint').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; save[shop.who ? 'paint2' : 'paint'] = [...$('paint').children].indexOf(b); sfx.tick(); store(); refreshShop(); });
 let pull = null, pulled = false;
 $('cards').addEventListener('pointerdown', (e) => {
   pulled = false;
@@ -121,14 +142,14 @@ $('cards').addEventListener('click', (e) => {
   const b = e.target.closest('.card'); if (b) usePart(PART[b.dataset.key], b);
 });
 $('bNew').onclick = () => dialog('<h2>Neu bauen?</h2><p>Deine Münzen und Teile behältst du.</p>', [
-  ['Zurück zum Laserpunkt', () => { save.build = emptyBuild(); shop.cat = 'body'; store(); refreshShop(true); }, 1],
+  ['Zurück zum Laserpunkt', () => { save[shop.who ? 'build2' : 'build'] = emptyBuild(); shop.cat = 'body'; store(); refreshShop(true); }, 1],
   ['Ganz von vorn anfangen', () => dialog('<h2>Wirklich alles löschen?</h2><p>Auch alle Münzen und alle Teile sind dann weg.</p>', [
-    ['Nein, behalten', null, 1], ['Ja, alles löschen', () => { const { flip, mute } = save; save = Object.assign(newSave(), { flip, mute }); shop.cat = 'body'; store(); refreshShop(true); }]])],
+    ['Nein, behalten', null, 1], ['Ja, alles löschen', () => { const { flip, mute, two } = save; save = Object.assign(newSave(), { flip, mute, two }); shop.who = 0; shop.cat = 'body'; store(); refreshShop(true); }]])],
   ['Weiterbauen', null]]);
 $('bFly').onclick = launch;
 function launch() {
   if (!ready() || shop.launch || scene !== 'shop') return;
-  shop.launch = .001; shop.grow = {}; $('shop').hidden = true;
+  shop.launch = .001; shop.grow = {}; shop.mate = null; $('shop').hidden = true;
   store(); sfx.start(); say('Los gehts!');
 }
 function shopKey(c) {
@@ -136,6 +157,7 @@ function shopKey(c) {
   const i = CATS.findIndex(x => x.k === shop.cat);
   if (c === 'Tab' || c === 'KeyE') selectCat(CATS[(i + 1) % CATS.length].k);
   else if (c === 'KeyF' || c === 'KeyS') launch();
+  else if (c === 'KeyP' && save.two) setWho(1 - shop.who);
   else if (/^Digit[1-6]$/.test(c)) { const p = PARTS[shop.cat][+c[5] - 1]; if (p) usePart(p, $('cards').querySelectorAll('.card')[+c[5] - 1]); }
   else if (c === 'ArrowRight' || c === 'ArrowLeft') {
     const cs = [...$('cards').querySelectorAll('.card')], k = cs.indexOf(document.activeElement);
@@ -159,7 +181,7 @@ function drawShop() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   const lt = shop.launch, bottom = lt ? shop.bottom : $('shelf').getBoundingClientRect().top;
   shop.bottom = bottom;
-  const floor = bottom * .7, cx = W / 2, cy = bottom * .47, sc = Math.min(bottom / 250, W / 330), pal = PAINTS[save.paint];
+  const floor = bottom * .7, cx = W / 2, cy = bottom * .47, sc = Math.min(bottom / 250, W / 330), pal = PAINTS[P()];
   // Wand
   const wall = ctx.createLinearGradient(0, 0, 0, floor);
   wall.addColorStop(0, '#2a1442'); wall.addColorStop(1, '#5a2a70');
@@ -216,6 +238,10 @@ function drawShop() {
   }
   glowDot(o.x, o.y, (shop.model.parts.length ? 60 : 95 + 14 * Math.sin(T * 4)) * o.sc, main, shop.model.parts.length ? .5 : 1);
   if (!shop.model.parts.length) for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + T * .5, r = 34 + 8 * Math.sin(T * 4 + i * 2); beam(o.x + Math.cos(a) * 16 * sc, o.y + Math.sin(a) * 16 * sc, o.x + Math.cos(a) * r * sc, o.y + Math.sin(a) * r * sc, main, .5); }
+  if (lt && save.two) {                          // zu zweit starten beide nebeneinander
+    const w = 1 - shop.who, q = PAINTS[paintOf(w)], d = clamp(lt / .5, 0, 1) * (1 - clamp((lt - 1) / 1.4, 0, 1) * .5);
+    drawModel(ctx, shop.mate || (shop.mate = planeModel(buildOf(w))), Object.assign({}, o, { x: o.x - 60 * sc * d, y: o.y - 62 * sc * d, sc: o.sc * .8 * d + .01, pal: q.p, rainbow: q.rainbow }));
+  }
   const tips = drawModel(ctx, shop.model, o);
 
   // Laserarme an der Decke

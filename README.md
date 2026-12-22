@@ -33,6 +33,20 @@ Sind alle Herzen weg, geht es ohne Verlust zurück in die Werkstatt. Der Boden f
 Hoch- und Runter-Taste lassen sich umkehren: in der Werkstatt links den Knopf mit den Pfeiltasten drücken oder jederzeit **U**.
 Die Leertaste steigt immer, Wischen und Halten bleiben gleich.
 
+## Zu zweit
+
+In der Werkstatt oben auf die **zwei Figuren** drücken. Jeder baut sein eigenes Flugzeug (mit den Knöpfen 1 und 2 wechseln, oder Taste P).
+Münzen und Teile gehören beiden. Wer keine Herzen mehr hat, wartet als Laserpunkt beim Partner und ist nach 7 Sekunden wieder da.
+Erst wenn beide gleichzeitig ausfallen, geht es zurück in die Werkstatt.
+
+| | Spieler 1 | Spieler 2 |
+|---|---|---|
+| Steigen / Sturzflug | S / W | ↓ / ↑ |
+| Drehen | A D | ← → |
+| Laser | E | Enter |
+| Rolle | Q oder Shift links | Shift rechts oder Strg rechts |
+| Tablet | linke Bildhälfte | rechte Bildhälfte |
+
 ## Aufbau
 
 - `js/teile.js`: alle Bauteile, Gegner, Preise und Werte

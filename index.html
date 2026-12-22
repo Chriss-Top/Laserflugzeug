@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Laserflugzeug</title>
-<meta name="claude:search" content="Ein Browserspiel für Kinder ab 6: In einer Werkstatt wächst aus einem einzigen Laserpunkt ein eigenes Flugzeug aus leuchtenden Bauteilen. Danach fliegt man in Seitenansicht mit 3D-Drehung durch den Abendhimmel, sammelt Münzen, wehrt Krallenflieger mit Laserkanonen ab und fängt den Chef König Kralle.">
+<meta name="claude:search" content="Ein Browserspiel für Kinder ab 6: In einer Werkstatt wächst aus einem einzigen Laserpunkt ein eigenes Flugzeug aus leuchtenden Bauteilen. Danach fliegt man in Seitenansicht mit 3D-Drehung durch den Abendhimmel, sammelt Münzen, wehrt Krallenflieger mit Laserkanonen ab und fängt den Chef König Kralle, allein oder zu zweit an einem Gerät.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -23,6 +23,8 @@
   <symbol id="i-turn" viewBox="0 0 24 24"><path d="M20 18c0-7-4-10-13-10M11 3L5 8l6 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v16M5 13l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-zap" viewBox="0 0 24 24"><path d="M2 12h11" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M17 3l1 5 4-2-2 4 3 2-3 2 2 4-4-2-1 5-1-5-3 1 1-5 1-5z" fill="currentColor"/></symbol>
+  <symbol id="i-one" viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM3 22c0-6 4-8.500 9-8.500s9 2.500 9 8.500z" fill="currentColor"/></symbol>
+  <symbol id="i-two" viewBox="0 0 32 24"><path d="M10 12a4.800 4.800 0 1 0 0-9.600 4.800 4.800 0 0 0 0 9.600zM1 22c0-6 4-8.500 9-8.500s8 2.500 8 8.500zM23 12a4.800 4.800 0 1 0 0-9.600 4.800 4.800 0 0 0 0 9.600zM20.500 22c0-3-.8-5.600-2.400-7.300 1.400-.8 3-1.200 4.900-1.200 5 0 8 2.500 8 8.500z" fill="currentColor"/></symbol>
   <symbol id="i-roll" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.200M20 2v5h-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
@@ -35,14 +37,17 @@
 <main id="shop">
   <header>
     <h1>Laserflugzeug</h1>
-    <div class="purse"><svg><use href="#i-coin"/></svg><b id="sCoins">0</b></div>
+    <div class="row">
+      <div class="purse"><svg><use href="#i-coin"/></svg><b id="sCoins">0</b></div>
+      <div id="mode" role="group" aria-label="Wie viele spielen?"><button aria-label="Ein Spieler"><svg><use href="#i-one"/></svg></button><button aria-label="Zwei Spieler"><svg><use href="#i-two"/></svg></button></div>
+    </div>
   </header>
   <div id="stats"></div>
   <button id="bFlip" aria-label="Hoch- und Runter-Taste tauschen"></button>
   <div id="paint" role="group" aria-label="Laserfarbe"></div>
   <button id="bNew" class="round" aria-label="Neu bauen"><svg><use href="#i-new"/></svg></button>
   <p id="hint"></p>
-  <button id="bFly" hidden>Flugbereit!</button>
+  <div id="go"><button class="who" data-w="0"></button><button id="bFly" hidden>Flugbereit!</button><button class="who" data-w="1"></button></div>
   <section id="shelf">
     <div id="tabs" role="tablist"></div>
     <div id="cards"></div>
@@ -60,7 +65,7 @@
     <button id="bBoss"><svg><use href="#i-claw"/></svg><span>Chef rufen</span><i></i><i></i><i></i></button>
   </div>
   <div id="king"><svg><use href="#i-crown"/></svg><div><b></b></div></div>
-  <div id="pad">
+  <div id="pad" class="pad">
     <button data-a="left" aria-label="Nach links drehen"><svg><use href="#i-turn"/></svg></button>
     <button data-a="dive" aria-label="Sturzflug"><svg><use href="#i-down"/></svg></button>
     <span></span>

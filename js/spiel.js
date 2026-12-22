@@ -4,15 +4,19 @@
 // ===================================================================
 const KEY = 'laserflugzeug-v1';
 const emptyBuild = () => ({ body: null, wing: null, tail: null, cock: null, eng: null, gun: null, def: [] });
-const newSave = () => ({ coins: 0, own: {}, fresh: {}, build: emptyBuild(), paint: 0, kills: 0, bosses: 0, kings: 0, met: 0, mute: false, flip: false });
+const newSave = () => ({ coins: 0, own: {}, fresh: {}, build: emptyBuild(), paint: 0, two: false, build2: emptyBuild(), paint2: 3, kills: 0, bosses: 0, kings: 0, met: 0, mute: false, flip: false });
 let save = newSave(), scene = 'shop', touch = navigator.maxTouchPoints > 0 && matchMedia('(any-pointer: coarse)').matches;
 try {
   const s = JSON.parse(localStorage.getItem(KEY));
   if (s) {
-    save = Object.assign(save, s); save.build = Object.assign(emptyBuild(), s.build);
-    for (const c of CATS) if (c.k !== 'def' && save.build[c.k] && !PART[c.k + '.' + save.build[c.k]]) save.build[c.k] = null;
-    save.build.def = (save.build.def || []).filter(id => PART['def.' + id]);
-    save.paint = PAINTS[save.paint] ? save.paint : 0;
+    save = Object.assign(save, s);
+    for (const k of ['build', 'build2']) {
+      const b = save[k] = Object.assign(emptyBuild(), s[k]);
+      for (const c of CATS) if (c.k !== 'def' && b[c.k] && !PART[c.k + '.' + b[c.k]]) b[c.k] = null;
+      b.def = (b.def || []).filter(id => PART['def.' + id]);
+    }
+    if (!PAINTS[save.paint]) save.paint = 0;
+    if (!PAINTS[save.paint2]) save.paint2 = 3;
   }
 } catch (_) {}
 function store() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (_) {} }
@@ -61,7 +65,7 @@ try { speechSynthesis.getVoices(); } catch (_) {}
 // ---- Einblendungen ----
 function banner(text, d, part) {
   const b = $('banner'); b.classList.remove('show'); b.textContent = '';
-  if (part) { const c = document.createElement('canvas'); b.append(c); drawThumb(c, part.faces(DEFAULT_M), part.dyn && ((t) => part.dyn(DEFAULT_M, t)), PAINTS[save.paint]); }
+  if (part) { const c = document.createElement('canvas'); b.append(c); drawThumb(c, part.faces(DEFAULT_M), part.dyn && ((t) => part.dyn(DEFAULT_M, t)), PAINTS[P()]); }
   b.append(text); void b.offsetWidth; b.style.setProperty('--d', d + 's'); b.classList.add('show');
 }
 function dialog(html, buttons) {
@@ -76,20 +80,26 @@ const paused = () => !$('dialog').hidden;
 
 // ---- Eingabe: Tasten, Knöpfe, Gesten ----
 const keys = {}, tapped = new Set(), pointers = new Map(), pad = new Map();
-function clearInput() { for (const k in keys) keys[k] = false; tapped.clear(); pointers.clear(); pad.clear(); document.querySelectorAll('#pad .dn').forEach(b => b.classList.remove('dn')); }
-function input() {
-  const on = (...c) => c.some(k => keys[k] || tapped.has(k)), act = (a) => { if (tapped.has(a)) return true; for (const p of pointers.values()) if (p.act === a) return true; for (const p of pad.values()) if (p === a) return true; return false; };
-  const down = on('ArrowDown', 'KeyS'), upKey = on('ArrowUp', 'KeyW');       // save.flip: Hoch und Runter getauscht
-  const r = {
-    flap: (save.flip ? upKey : down) || on('Space') || act('flap'), dive: (save.flip ? down : upKey) || act('dive'),
-    left: on('ArrowLeft', 'KeyA') || act('left'), right: on('ArrowRight', 'KeyD') || act('right'),
-    fire: on('Enter', 'NumpadEnter', 'KeyE') || act('fire'), roll: on('ShiftLeft', 'ShiftRight', 'KeyQ') || act('roll')
+function clearInput() { for (const k in keys) keys[k] = false; tapped.clear(); pointers.clear(); pad.clear(); document.querySelectorAll('.pad .dn').forEach(b => b.classList.remove('dn')); }
+// Tasten je Spieler. Allein gelten beide Belegungen.
+const KEYMAP = [
+  { down: ['KeyS'], up: ['KeyW'], left: ['KeyA'], right: ['KeyD'], fire: ['KeyE'], roll: ['KeyQ', 'ShiftLeft'], lift: ['Space'] },
+  { down: ['ArrowDown'], up: ['ArrowUp'], left: ['ArrowLeft'], right: ['ArrowRight'], fire: ['Enter', 'NumpadEnter'], roll: ['ShiftRight', 'ControlRight'], lift: [] }
+];
+function inputs() {
+  const on = (c) => c.some(k => keys[k] || tapped.has(k));
+  const act = (a, pl) => tapped.has(a + pl) || [...pointers.values(), ...pad.values()].some(p => p.act === a && p.pl === pl);
+  const read = (maps, pl) => {
+    const k = (n) => maps.some(m => on(m[n])), down = k('down'), upKey = k('up');      // save.flip: Hoch und Runter getauscht
+    return { flap: (save.flip ? upKey : down) || k('lift') || act('flap', pl), dive: (save.flip ? down : upKey) || act('dive', pl),
+      left: k('left') || act('left', pl), right: k('right') || act('right', pl), fire: k('fire') || act('fire', pl), roll: k('roll') || act('roll', pl) };
   };
+  const r = save.two ? [read([KEYMAP[0]], 0), read([KEYMAP[1]], 1)] : [read(KEYMAP, 0)];
   tapped.clear();
   return r;
 }
 window.addEventListener('keydown', (e) => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if ((e.ctrlKey && !(scene === 'fly' && save.two)) || e.metaKey || e.altKey) return;
   audio();
   if (paused()) return;
   if (/^(Arrow|Space|Tab)/.test(e.code) && !(scene === 'shop' && e.code === 'Space')) e.preventDefault();
@@ -112,25 +122,28 @@ document.body.classList.toggle('touch', touch);
 cv.addEventListener('pointerdown', (e) => {
   try { cv.setPointerCapture(e.pointerId); } catch (_) {}
   if (scene === 'shop') { shop.drag = { id: e.pointerId, x: e.clientX }; return; }
-  pointers.set(e.pointerId, { act: 'flap', x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, sum: 0, ang: null, len: 0 }); tapped.add('flap');
+  const pl = save.two && e.clientX > W / 2 ? 1 : 0;      // zu zweit: jeder hat seine Bildhälfte
+  pointers.set(e.pointerId, { pl, act: 'flap', x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, sum: 0, ang: null, len: 0 }); tapped.add('flap' + pl);
 });
 cv.addEventListener('pointermove', (e) => {
   const x = e.clientX, y = e.clientY;
   if (shop.drag && shop.drag.id === e.pointerId) { shop.yaw -= (x - shop.drag.x) * .012; shop.drag.x = x; return; }
   const a = pointers.get(e.pointerId); if (!a) return;
   const dx = x - a.x, dy = y - a.y;
-  if (!a.done && Math.hypot(dx, dy) > 36) { a.done = 1; a.act = Math.abs(dy) > Math.abs(dx) ? (dy > 0 ? 'dive' : 'flap') : dx > 0 ? 'right' : 'left'; tapped.add(a.act); }
+  if (!a.done && Math.hypot(dx, dy) > 36) { a.done = 1; a.act = Math.abs(dy) > Math.abs(dx) ? (dy > 0 ? 'dive' : 'flap') : dx > 0 ? 'right' : 'left'; tapped.add(a.act + a.pl); }
   const seg = Math.hypot(x - a.lx, y - a.ly);
   if (seg < 10) return;
   const ang = Math.atan2(y - a.ly, x - a.lx);
   if (a.ang !== null) { let d = ang - a.ang; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; a.sum += d; }
   a.ang = ang; a.lx = x; a.ly = y; a.len += seg;
-  if (Math.abs(a.sum) > 1.6 * Math.PI && a.len > 150) { a.sum = 0; a.act = 'none'; tapped.add('roll'); }     // Kreis malen = Rolle
+  if (Math.abs(a.sum) > 1.6 * Math.PI && a.len > 150) { a.sum = 0; a.act = 'none'; tapped.add('roll' + a.pl); }     // Kreis malen = Rolle
 });
 const up = (e) => { pointers.delete(e.pointerId); if (shop.drag && shop.drag.id === e.pointerId) shop.drag = null; };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-for (const b of document.querySelectorAll('#pad button')) {
-  b.addEventListener('pointerdown', (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) {} pad.set(e.pointerId, b.dataset.a); tapped.add(b.dataset.a); b.classList.add('dn'); });
+{ const c = $('pad').cloneNode(true); c.removeAttribute('id'); $('pad').after(c); }
+for (const b of document.querySelectorAll('.pad button')) {
+  const pl = b.parentNode.id ? 0 : 1;
+  b.addEventListener('pointerdown', (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) {} pad.set(e.pointerId, { act: b.dataset.a, pl }); tapped.add(b.dataset.a + pl); b.classList.add('dn'); });
   const off = (e) => { pad.delete(e.pointerId); b.classList.remove('dn'); };
   b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off);
 }

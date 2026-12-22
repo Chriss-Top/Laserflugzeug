@@ -138,7 +138,8 @@ function starPath(x, y, r) {
 // ===================================================================
 //  Welt draußen: Abendhimmel, Berge, Dorf
 // ===================================================================
-const WORLD_H = 720, TOP_Y = -1700;
+let WORLD_H = 720;            // sichtbare Höhe, zu zweit 920 (weiter weg)
+const TOP_Y = -1700;
 function groundY(x) { return 610 + 28 * Math.sin(x * .0021) + 18 * Math.sin(x * .0053 + 1.3) + 8 * Math.sin(x * .013 + .4); }
 
 function drawSky(w, h, up) {           // up: 0 = am Boden, 1 = ganz oben
@@ -174,7 +175,7 @@ function drawCloud(x, y, s, a) {
 
 // alles in Weltkoordinaten, cam = linke obere Ecke
 function drawWorld(cam, vw) {
-  const up = clamp(-cam.y / 1700, 0, 1);
+  const up = clamp((720 - WORLD_H - cam.y) / 1700, 0, 1);
   drawSky(vw, WORLD_H, up);
   drawStars(vw, WORLD_H, cam.x, cam.y, up);
   const sx = vw * .7, sy = 430 - cam.y * .22;
@@ -184,8 +185,8 @@ function drawWorld(cam, vw) {
     ctx.fillStyle = g; ctx.fillRect(sx - 260, sy - 260, 520, 520);
     ctx.fillStyle = '#ffe3a0'; ctx.beginPath(); ctx.arc(sx, sy, 82, 0, TAU); ctx.fill();
   }
-  drawRange(vw, WORLD_H, cam.x * .12, 520 - cam.y * .3, 90, .006, 1, '#8c3a7c');
-  drawRange(vw, WORLD_H, cam.x * .3, 580 - cam.y * .5, 60, .0045, 4, '#5c2468');
+  drawRange(vw, WORLD_H, cam.x * .12, 520 + (WORLD_H - 720) * .6 - cam.y * .3, 90, .006, 1, '#8c3a7c');
+  drawRange(vw, WORLD_H, cam.x * .3, 580 + (WORLD_H - 720) * .5 - cam.y * .5, 60, .0045, 4, '#5c2468');
   ctx.save(); ctx.translate(-cam.x, -cam.y);
   for (let i = Math.floor((cam.x - 200) / 420); i <= (cam.x + vw + 200) / 420; i++)
     for (let j = 0; j < 4; j++) { const k = i * 4 + j; drawCloud(i * 420 + hash(k) * 300, 330 - j * 480 - hash(k + 7) * 380, .6 + hash(k + 3) * .9, .2 + .16 * hash(k + 9)); }
