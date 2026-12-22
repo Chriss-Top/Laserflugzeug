@@ -1,0 +1,39 @@
+# Laserflugzeug
+
+Ein Browserspiel für Kinder ab etwa 6 Jahren: Aus einem einzigen Laserpunkt baut man in der Werkstatt
+ein eigenes Flugzeug und fliegt damit gegen die Krallenflieger.
+
+## Starten
+
+`index.html` im Browser öffnen. Es muss nichts installiert werden, und es wird nichts von fremden Servern geladen.
+
+## So wird gespielt
+
+1. **Bauen:** Rumpf, Tragfläche, Leitwerk, Cockpit und Antrieb antippen (oder aufs Flugzeug ziehen).
+   Sind alle fünf dran, erscheint **Flugbereit!** Kanone und Schutz sind freiwillig, vom Schutz geht alles gleichzeitig.
+2. **Fliegen:** Münzen sammeln (ganz oben gibt es große für 5) und Krallenflieger abschießen. Sie stürzen ab und zerschellen.
+3. **Aufrüsten:** Ihre Bauteile liegen danach in der Werkstatt, andere kauft man mit Münzen. Zurück geht es jederzeit.
+4. **Chef rufen:** Knopf oder Taste **B**, dreimal pro Flug. Jeder Chefflieger ist stärker als der vorige und bringt ein goldenes Teil.
+5. **Ziel:** Nach 15 abgeschossenen Krallenfliegern (Kronenbalken) kommt **König Kralle**. Wer ihn erwischt, hat gewonnen.
+
+Sind alle Herzen weg, geht es ohne Verlust zurück in die Werkstatt. Der Boden federt weich ab.
+
+## Steuerung (wie beim Vogelflug)
+
+| | Tastatur | Tablet, Handy, Maus |
+|---|---|---|
+| Steigen | ↓ oder S oder Leertaste | halten |
+| Sturzflug | ↑ oder W | nach unten wischen |
+| Drehen (halten = kreisen) | ← → oder A D | zur Seite wischen |
+| Laser | Enter oder E | gelber Knopf |
+| Ausweichrolle | Shift oder Q | Kreis malen |
+| Chef rufen / Werkstatt / Ton / Vollbild | B / H / M / F | Knöpfe |
+
+## Aufbau
+
+- `js/teile.js`: alle Bauteile, Gegner, Preise und Werte
+- `js/zeichnen.js`: 3D-Darstellung und Landschaft
+- `js/werkstatt.js`, `js/flug.js`: die beiden Spielteile
+- `js/spiel.js`: Spielstand (nur auf dem Gerät), Töne, Eingabe
+
+Schrift: Fredoka (SIL Open Font License, siehe `fonts/Fredoka-OFL.txt`).

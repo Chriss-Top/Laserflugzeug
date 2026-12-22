@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laserflugzeug</title>
+<meta name="claude:search" content="Ein Browserspiel für Kinder ab 6: In einer Werkstatt wächst aus einem einzigen Laserpunkt ein eigenes Flugzeug aus leuchtenden Bauteilen. Danach fliegt man in Seitenansicht mit 3D-Drehung durch den Abendhimmel, sammelt Münzen, wehrt Krallenflieger mit Laserkanonen ab und fängt den Chef König Kralle.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c" aria-label="Spielfeld"></canvas>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffc933" stroke="#a86500" stroke-width="2"/><path d="M12 6l1.8 3.8 4.2.5-3.1 2.9.8 4.1-3.7-2-3.7 2 .8-4.1L6 10.300l4.200-.5z" fill="#fff3b8"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21C5 15.500 2 12 2 8a5 5 0 0 1 10-1.500A5 5 0 0 1 22 8c0 4-3 7.500-10 13z" fill="currentColor"/></symbol>
+  <symbol id="i-claw" viewBox="0 0 24 24"><path d="M3 3c5 3 6 10 3 18C5 15 2 10 3 3zM10 2c5 4 6 12 2 20 0-7-3-13-2-20zM18 3c4 5 4 11-1 17 1-6-1-11 1-17z" fill="currentColor"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="M2 7l5 4 5-8 5 8 5-4-2 13H4z" fill="currentColor"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M12 2L1 11h3v11h6v-7h4v7h6V11h3z" fill="currentColor"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path class="on" d="M16 8c2 2 2 6 0 8M19 5c4 4 4 10 0 14" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/><path class="off" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-new" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.500-5.300M4 3l3 4 5-1" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 13l5 5L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-turn" viewBox="0 0 24 24"><path d="M20 18c0-7-4-10-13-10M11 3L5 8l6 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v16M5 13l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M2 12h11" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M17 3l1 5 4-2-2 4 3 2-3 2 2 4-4-2-1 5-1-5-3 1 1-5 1-5z" fill="currentColor"/></symbol>
+  <symbol id="i-roll" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.200M20 2v5h-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div id="common">
+  <button id="bSound" class="round" aria-label="Ton an oder aus"><svg><use href="#i-sound"/></svg></button>
+  <button id="bFull" class="round" aria-label="Vollbild"><svg><use href="#i-full"/></svg></button>
+</div>
+
+<!-- Werkstatt -->
+<main id="shop">
+  <header>
+    <h1>Laserflugzeug</h1>
+    <div class="purse"><svg><use href="#i-coin"/></svg><b id="sCoins">0</b></div>
+  </header>
+  <div id="stats"></div>
+  <div id="paint" role="group" aria-label="Laserfarbe"></div>
+  <button id="bNew" class="round" aria-label="Neu bauen"><svg><use href="#i-new"/></svg></button>
+  <p id="hint"></p>
+  <button id="bFly" hidden>Flugbereit!</button>
+  <section id="shelf">
+    <div id="tabs" role="tablist"></div>
+    <div id="cards"></div>
+  </section>
+</main>
+
+<!-- Flug -->
+<div id="hud" hidden>
+  <div class="left">
+    <button id="bHome"><svg><use href="#i-home"/></svg>Werkstatt</button>
+    <div id="hearts" aria-label="Herzen"></div>
+  </div>
+  <div class="right">
+    <div class="purse"><svg><use href="#i-coin"/></svg><b id="fCoins">0</b></div>
+    <button id="bBoss"><svg><use href="#i-claw"/></svg><span>Chef rufen</span><i></i><i></i><i></i></button>
+  </div>
+  <div id="king"><svg><use href="#i-crown"/></svg><div><b></b></div></div>
+  <div id="pad">
+    <button data-a="left" aria-label="Nach links drehen"><svg><use href="#i-turn"/></svg></button>
+    <button data-a="dive" aria-label="Sturzflug"><svg><use href="#i-down"/></svg></button>
+    <span></span>
+    <button data-a="roll" aria-label="Rolle"><svg><use href="#i-roll"/></svg></button>
+    <button data-a="fire" aria-label="Laser schießen"><svg><use href="#i-zap"/></svg></button>
+    <button data-a="right" aria-label="Nach rechts drehen"><svg style="transform:scaleX(-1)"><use href="#i-turn"/></svg></button>
+  </div>
+  <div id="help"></div>
+</div>
+
+<div id="banner" role="status"></div>
+<div id="dialog" hidden><div></div></div>
+
+<script src="js/teile.js"></script>
+<script src="js/zeichnen.js"></script>
+<script src="js/werkstatt.js"></script>
+<script src="js/flug.js"></script>
+<script src="js/spiel.js"></script>
+</body>
+</html>
