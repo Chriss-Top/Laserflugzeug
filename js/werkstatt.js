@@ -123,7 +123,7 @@ $('cards').addEventListener('click', (e) => {
 $('bNew').onclick = () => dialog('<h2>Neu bauen?</h2><p>Deine Münzen und Teile behältst du.</p>', [
   ['Zurück zum Laserpunkt', () => { save.build = emptyBuild(); shop.cat = 'body'; store(); refreshShop(true); }, 1],
   ['Ganz von vorn anfangen', () => dialog('<h2>Wirklich alles löschen?</h2><p>Auch alle Münzen und alle Teile sind dann weg.</p>', [
-    ['Nein, behalten', null, 1], ['Ja, alles löschen', () => { save = newSave(); shop.cat = 'body'; store(); refreshShop(true); }]])],
+    ['Nein, behalten', null, 1], ['Ja, alles löschen', () => { const { flip, mute } = save; save = Object.assign(newSave(), { flip, mute }); shop.cat = 'body'; store(); refreshShop(true); }]])],
   ['Weiterbauen', null]]);
 $('bFly').onclick = launch;
 function launch() {

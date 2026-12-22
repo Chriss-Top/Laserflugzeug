@@ -27,7 +27,11 @@ Sind alle Herzen weg, geht es ohne Verlust zurück in die Werkstatt. Der Boden f
 | Drehen (halten = kreisen) | ← → oder A D | zur Seite wischen |
 | Laser | Enter oder E | gelber Knopf |
 | Ausweichrolle | Shift oder Q | Kreis malen |
+| Hoch und Runter tauschen | U | |
 | Chef rufen / Werkstatt / Ton / Vollbild | B / H / M / F | Knöpfe |
+
+Hoch- und Runter-Taste lassen sich umkehren: in der Werkstatt links den Knopf mit den Pfeiltasten drücken oder jederzeit **U**.
+Die Leertaste steigt immer, Wischen und Halten bleiben gleich.
 
 ## Aufbau
 

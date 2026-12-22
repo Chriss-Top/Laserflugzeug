@@ -33,6 +33,9 @@ h1 { margin: 0; font-size: clamp(24px, 4vw, 38px); font-weight: 700; line-height
 #stats span { display: flex; gap: 3px; }
 #stats i { width: 9px; height: 15px; border-radius: 3px; background: #ffffff26; transition: background .3s; }
 #stats i.on { background: var(--sun); }
+#bFlip { position: absolute; left: calc(14px + var(--l)); top: calc(184px + var(--t)); display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 5px 14px 7px 9px; border-radius: 16px; background: var(--plum2); font-size: 15px; }
+#bFlip span { display: grid; grid-template-columns: auto auto; gap: 7px; align-items: center; justify-items: start; }
+@media (hover: none) and (pointer: coarse) { #bFlip { display: none; } }
 #paint { position: absolute; right: calc(14px + var(--r)); top: calc(70px + var(--t)); display: grid; grid-template-columns: 44px 44px; gap: 6px; }
 #paint button { width: 44px; height: 44px; border-radius: 50%; border: 4px solid transparent; background-clip: padding-box; }
 #paint button[aria-pressed=true] { border-color: #fff; }
@@ -115,6 +118,7 @@ kbd { font: inherit; font-weight: 700; min-width: 32px; text-align: center; padd
 @media (max-width: 600px) {
   #shop header { flex-direction: column; align-items: flex-start; gap: 10px; }
   #stats { top: calc(108px + var(--t)); }
+  #bFlip { top: calc(216px + var(--t)); }
   #tabs button { font-size: 0; height: 48px; }
   #hud .right { right: calc(12px + var(--r)); top: calc(66px + var(--t)); flex-direction: column; align-items: flex-end; }
   #king { top: calc(24px + var(--t)); left: 44%; translate: 0; top: calc(112px + var(--t)); left: calc(12px + var(--l)); }
@@ -130,6 +134,8 @@ kbd { font: inherit; font-weight: 700; min-width: 32px; text-align: center; padd
   #tabs canvas { width: 34px; height: 20px; }
   #stats { top: calc(66px + var(--t)); gap: 3px; font-size: 14px; }
   #stats i { height: 12px; }
+  #bFlip { top: calc(150px + var(--t)); min-height: 38px; padding-block: 2px 5px; font-size: 13px; }
+  #bFlip span { grid-template-columns: repeat(4, auto); }
   #paint { grid-template-columns: repeat(3, 40px); top: calc(66px + var(--t)); }
   #paint button { width: 40px; height: 40px; }
   #hint { font-size: 16px; margin-bottom: 9px; padding: 3px 14px; }

@@ -4,7 +4,7 @@
 // ===================================================================
 const KEY = 'laserflugzeug-v1';
 const emptyBuild = () => ({ body: null, wing: null, tail: null, cock: null, eng: null, gun: null, def: [] });
-const newSave = () => ({ coins: 0, own: {}, fresh: {}, build: emptyBuild(), paint: 0, kills: 0, bosses: 0, kings: 0, met: 0, mute: false });
+const newSave = () => ({ coins: 0, own: {}, fresh: {}, build: emptyBuild(), paint: 0, kills: 0, bosses: 0, kings: 0, met: 0, mute: false, flip: false });
 let save = newSave(), scene = 'shop', touch = navigator.maxTouchPoints > 0 && matchMedia('(any-pointer: coarse)').matches;
 try {
   const s = JSON.parse(localStorage.getItem(KEY));
@@ -79,8 +79,9 @@ const keys = {}, tapped = new Set(), pointers = new Map(), pad = new Map();
 function clearInput() { for (const k in keys) keys[k] = false; tapped.clear(); pointers.clear(); pad.clear(); document.querySelectorAll('#pad .dn').forEach(b => b.classList.remove('dn')); }
 function input() {
   const on = (...c) => c.some(k => keys[k] || tapped.has(k)), act = (a) => { if (tapped.has(a)) return true; for (const p of pointers.values()) if (p.act === a) return true; for (const p of pad.values()) if (p === a) return true; return false; };
+  const down = on('ArrowDown', 'KeyS'), upKey = on('ArrowUp', 'KeyW');       // save.flip: Hoch und Runter getauscht
   const r = {
-    flap: on('ArrowDown', 'KeyS', 'Space') || act('flap'), dive: on('ArrowUp', 'KeyW') || act('dive'),
+    flap: (save.flip ? upKey : down) || on('Space') || act('flap'), dive: (save.flip ? down : upKey) || act('dive'),
     left: on('ArrowLeft', 'KeyA') || act('left'), right: on('ArrowRight', 'KeyD') || act('right'),
     fire: on('Enter', 'NumpadEnter', 'KeyE') || act('fire'), roll: on('ShiftLeft', 'ShiftRight', 'KeyQ') || act('roll')
   };
@@ -95,6 +96,7 @@ window.addEventListener('keydown', (e) => {
   if (scene === 'fly' && /Enter|Space/.test(e.code)) e.preventDefault();
   if (e.repeat) return;
   if (e.code === 'KeyM') return toggleSound();
+  if (e.code === 'KeyU') return flipKeys();
   if (scene === 'shop') return shopKey(e.code);
   keys[e.code] = true; tapped.add(e.code);
   if (e.code === 'KeyB') callBoss();
@@ -141,6 +143,18 @@ function toggleFull() {
     const r = document.documentElement.requestFullscreen(); if (r) r.then(() => touch && screen.orientation.lock('landscape').catch(() => {})).catch(() => {});
   } catch (_) {}
 }
+// Hoch- und Runter-Taste tauschen (Knopf in der Werkstatt oder Taste U)
+function showFlip() {
+  const [a, b] = save.flip ? '↑↓' : '↓↑';
+  $('bFlip').innerHTML = icon('roll') + '<span><kbd>' + a + '</kbd>steigen<kbd>' + b + '</kbd>tauchen</span>';
+}
+function flipKeys() {
+  save.flip = !save.flip; store(); showFlip(); sfx.tick();
+  if (scene === 'fly') { F.help = 5; showHelp(); }
+  banner(save.flip ? '↑ steigt, ↓ taucht' : '↓ steigt, ↑ taucht', 1.8);
+}
+showFlip();
+$('bFlip').onclick = (e) => { flipKeys(); e.currentTarget.blur(); };
 $('bSound').onclick = (e) => { toggleSound(); e.currentTarget.blur(); };
 $('bFull').onclick = (e) => { toggleFull(); e.currentTarget.blur(); };
 $('bFull').hidden = !document.fullscreenEnabled;

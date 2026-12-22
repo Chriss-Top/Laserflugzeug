@@ -21,11 +21,15 @@ function startFlight() {
     foes: [], shots: [], bombs: [], coins: [], items: [], bits: [], fx: [], texts: [], chunks: new Set(), cam: { x: 60 - view().vw * .3, y: 0 }
   };
   $('hud').hidden = false; $('shop').hidden = true;
+  showHelp();
+  clearInput(); hud();
+}
+function showHelp() {
+  const [a, b] = save.flip ? '↑↓' : '↓↑';
   $('help').innerHTML = touch
     ? '<span><b>Finger halten:</b> steigen</span><span><b>Wischen:</b> drehen und tauchen</span><span><b>Gelber Knopf:</b> Laser</span>'
-    : '<span><kbd>↓</kbd> steigen</span><span><kbd>↑</kbd> Sturzflug</span><span><kbd>←</kbd><kbd>→</kbd> drehen</span><span><kbd>Enter</kbd> Laser</span><span><kbd>Shift</kbd> Rolle</span>';
+    : '<span><kbd>' + a + '</kbd> steigen</span><span><kbd>' + b + '</kbd> Sturzflug</span><span><kbd>←</kbd><kbd>→</kbd> drehen</span><span><kbd>Enter</kbd> Laser</span><span><kbd>Shift</kbd> Rolle</span>';
   $('help').style.opacity = 1;
-  clearInput(); hud();
 }
 function hud() {
   const p = F.p;
