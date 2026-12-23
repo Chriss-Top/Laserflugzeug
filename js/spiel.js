@@ -3,7 +3,7 @@
 //  Spielstand, Töne, Eingabe, Hauptschleife
 // ===================================================================
 const KEY = 'laserflugzeug-v1';
-const emptyBuild = () => ({ body: null, wing: null, tail: null, cock: null, eng: null, gun: null, def: [] });
+const emptyBuild = () => ({ body: null, wing: null, tail: null, cock: null, eng: null, gun: null, def: [], star: [] });
 const newSave = () => ({ coins: 0, own: {}, fresh: {}, build: emptyBuild(), paint: 0, two: false, build2: emptyBuild(), paint2: 3, kills: 0, bosses: 0, kings: 0, met: 0, mute: false, flip: false });
 let save = newSave(), scene = 'shop', touch = navigator.maxTouchPoints > 0 && matchMedia('(any-pointer: coarse)').matches;
 try {
@@ -12,8 +12,8 @@ try {
     save = Object.assign(save, s);
     for (const k of ['build', 'build2']) {
       const b = save[k] = Object.assign(emptyBuild(), s[k]);
-      for (const c of CATS) if (c.k !== 'def' && b[c.k] && !PART[c.k + '.' + b[c.k]]) b[c.k] = null;
-      b.def = (b.def || []).filter(id => PART['def.' + id]);
+      for (const c of CATS) if (!MULTI.includes(c.k) && b[c.k] && !PART[c.k + '.' + b[c.k]]) b[c.k] = null;
+      for (const c of MULTI) b[c] = (b[c] || []).filter(id => PART[c + '.' + id]);
     }
     if (!PAINTS[save.paint]) save.paint = 0;
     if (!PAINTS[save.paint2]) save.paint2 = 3;
@@ -46,7 +46,7 @@ const sfx = {
   tick: () => tone(700, 900, .06, 'triangle', .07), nope: () => tone(260, 170, .2, 'triangle', .1), buy: () => tune([988, 1319], .08),
   build: () => { for (let i = 0; i < 9; i++) tone(500 + i * 90, 900 + i * 120, .1, 'sawtooth', .018, i * .11); }, done: () => tune([784, 1175], .07, .08),
   start: () => { tone(90, 520, 2.2, 'sawtooth', .05); tone(180, 900, 2.2, 'triangle', .07); }, win: () => tune([523, 659, 784, 1047, 1319], .13, .12),
-  laser: (d) => tone(d > 1 ? 1100 : 1500, 260, .14, 'sawtooth', .03), hit: () => tone(520, 200, .08, 'square', .035), coin: () => { tone(1320, 1330, .07, 'sine', .08); tone(1760, 1770, .13, 'sine', .08, .06); },
+  laser: (d) => tone(d > 1 ? 1100 : 1500, 260, .14, 'sawtooth', .03), hit: () => tone(520, 200, .08, 'square', .035), land: () => { tone(300, 120, .25, 'triangle', .12); tone(500, 900, .2, 'sine', .07, .15); }, coin: () => { tone(1320, 1330, .07, 'sine', .08); tone(1760, 1770, .13, 'sine', .08, .06); },
   fall: () => tone(900, 140, 1.1, 'sine', .07), crash: () => { noise(.7, .5); tone(140, 45, .5, 'triangle', .18); }, ouch: () => { tone(420, 130, .3, 'square', .05); noise(.2, .2); }, shield: () => tone(1400, 500, .4, 'sine', .1),
   roll: () => tone(300, 1100, .4, 'triangle', .08), heart: () => tune([659, 880], .08), loot: () => tune([659, 784, 988, 1319], .09), warn: () => tune([440, 330, 440, 330], .14, .08),
   boss: () => { tone(110, 70, .9, 'sawtooth', .08); tone(98, 60, .9, 'sawtooth', .08, .5); }, bomb: () => tone(220, 480, .25, 'triangle', .06)
@@ -83,8 +83,8 @@ const keys = {}, tapped = new Set(), pointers = new Map(), pad = new Map();
 function clearInput() { for (const k in keys) keys[k] = false; tapped.clear(); pointers.clear(); pad.clear(); document.querySelectorAll('.pad .dn').forEach(b => b.classList.remove('dn')); }
 // Tasten je Spieler. Allein gelten beide Belegungen.
 const KEYMAP = [
-  { down: ['KeyS'], up: ['KeyW'], left: ['KeyA'], right: ['KeyD'], fire: ['KeyE'], roll: ['KeyQ', 'ShiftLeft'], lift: ['Space'] },
-  { down: ['ArrowDown'], up: ['ArrowUp'], left: ['ArrowLeft'], right: ['ArrowRight'], fire: ['Enter', 'NumpadEnter'], roll: ['ShiftRight', 'ControlRight'], lift: [] }
+  { down: ['KeyS'], up: ['KeyW'], left: ['KeyA'], right: ['KeyD'], fire: ['KeyE'], roll: ['KeyQ', 'ShiftLeft'], lift: ['Space'], big: ['KeyG', 'KeyR'] },
+  { down: ['ArrowDown'], up: ['ArrowUp'], left: ['ArrowLeft'], right: ['ArrowRight'], fire: ['Enter', 'NumpadEnter'], roll: ['ShiftRight', 'ControlRight'], lift: [], big: ['Period'] }
 ];
 function inputs() {
   const on = (c) => c.some(k => keys[k] || tapped.has(k));
@@ -92,7 +92,7 @@ function inputs() {
   const read = (maps, pl) => {
     const k = (n) => maps.some(m => on(m[n])), down = k('down'), upKey = k('up');      // save.flip: Hoch und Runter getauscht
     return { flap: (save.flip ? upKey : down) || k('lift') || act('flap', pl), dive: (save.flip ? down : upKey) || act('dive', pl),
-      left: k('left') || act('left', pl), right: k('right') || act('right', pl), fire: k('fire') || act('fire', pl), roll: k('roll') || act('roll', pl) };
+      left: k('left') || act('left', pl), right: k('right') || act('right', pl), fire: k('fire') || act('fire', pl), roll: k('roll') || act('roll', pl), big: k('big') || act('big', pl) };
   };
   const r = save.two ? [read([KEYMAP[0]], 0), read([KEYMAP[1]], 1)] : [read(KEYMAP, 0)];
   tapped.clear();

@@ -65,8 +65,9 @@ function blades(x, y, z, r, n, a, c) {
 
 const CATS = [
   { k: 'body', name: 'Rumpf' }, { k: 'wing', name: 'Tragfläche' }, { k: 'tail', name: 'Leitwerk' }, { k: 'cock', name: 'Cockpit' },
-  { k: 'eng', name: 'Antrieb' }, { k: 'gun', name: 'Kanone' }, { k: 'def', name: 'Schutz' }
+  { k: 'eng', name: 'Antrieb' }, { k: 'gun', name: 'Kanone' }, { k: 'def', name: 'Schutz' }, { k: 'star', name: 'Weltraum' }
 ];
+const MULTI = ['def', 'star'];          // hiervon darf man alles gleichzeitig anbauen
 const NEEDED = ['body', 'wing', 'tail', 'cock', 'eng'];
 
 // price: 0 = von Anfang an da, Zahl = Münzen, 'loot' = Beute von Krallenfliegern, 'gold' = Beute vom Chef
@@ -138,6 +139,15 @@ const PARTS = {
     { id: 'heck', name: 'Heckkanone', price: 60, faces: m => { const y = m.top(-26) + 4; return [...tube(-16, -34, y, 0, 5, 1), ...tube(-34, -54, y, 0, 2, 0, 4)]; } },
     { id: 'raketen', name: 'Suchraketen', price: 100, faces: () => mirror([...loft([[14, -13, .5, .5, 58], [6, -13, 4, 4, 58], [-16, -13, 4, 4, 58]], 6, k => k ? BONE : RED), face([[-10, -13, 58], [-22, -5, 58], [-18, -13, 58]], RED)]) },
     { id: 'drohne', name: 'Helferdrohne', price: 130, faces: m => { const y = m.top(-14) + 30; return [...loft([[4, y, 1, 1], [-6, y, 8, 11], [-18, y, 8, 11], [-28, y, 1, 1]], 6, 1), ...mirror([face([[-4, y, 10], [-12, y + 3, 26], [-20, y, 10]], 0)])]; } }
+  ],
+  // Weltraum: jedes Teil gibt es nur auf seinem Planeten
+  star: [
+    { id: 'zoom', name: 'Vergrößerungsknopf', from: 'Riesenplanet', price: 'star', tip: 'Drück auf Groß!', faces: m => mirror([...loft([[-14, 0, 9, 3, m.w + 3], [-32, 0, 9, 3, m.w + 3]], 4, STEEL, Math.PI / 4), ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i / 8 * TAU, b = (i + 1) / 8 * TAU, z = m.w + 6; return face([[-23, 0, z + 5], [-23 + Math.cos(a) * 9, Math.sin(a) * 9, z], [-23 + Math.cos(b) * 9, Math.sin(b) * 9, z]], RED); })]) },
+    { id: 'frost', name: 'Froststrahler', from: 'Eisplanet', price: 'star', tip: 'Deine Laser frieren Krallenflieger ein.', faces: () => mirror([...loft([[62, 1, .5, .5, 32], [36, 1, 5, 5, 32], [10, 1, 3, 3, 32]], 4, [170, 235, 255]), ...loft([[44, 8, .5, .5, 38], [30, 4, 3, 3, 36], [16, 1, 2, 2, 34]], 4, [235, 250, 255])]) },
+    { id: 'feuer', name: 'Feuerschweif', from: 'Feuerplanet', price: 'star', tip: 'Hinter dir brennt jetzt eine Feuerspur.', faces: m => mirror(loft([[-24, -4, 4, 4, 15], [-48, -4, 5, 5, 17], [-66, -4, 8, 8, 19]], 6, k => k ? [255, 200, 70] : [255, 90, 50])), dyn: () => [flame(-66, -4, 19, 8, [255, 140, 40]), flame(-66, -4, -19, 8, [255, 140, 40])] },
+    { id: 'regenbogen', name: 'Regenbogenspur', from: 'Bonbonplanet', price: 'star', tip: 'Du malst jetzt einen Regenbogen in den Himmel.', faces: m => [[255, 90, 90], [255, 170, 60], [255, 235, 90], [100, 240, 130], [90, 190, 255], [200, 120, 255]].flatMap((c, i) => mirror([face([[-30, m.ry + 9 - i * 4, 9], [-58, m.ry + 14 - i * 4, 24], [-58, m.ry + 10 - i * 4, 24], [-30, m.ry + 5 - i * 4, 9]], c)])) },
+    { id: 'ringe', name: 'Laserringe', from: 'Ringplanet', price: 'star', tip: 'Drei Laserringe beschützen dich.', faces: m => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => { const a = i / 10 * TAU, b = (i + 1) / 10 * TAU, q = m.w + 9, w = m.w + 14; return face([[2, Math.sin(a) * q, Math.cos(a) * q], [2, Math.sin(b) * q, Math.cos(b) * q], [-4, Math.sin(b) * w, Math.cos(b) * w], [-4, Math.sin(a) * w, Math.cos(a) * w]], i % 2 ? [255, 120, 210] : [255, 225, 90]); }) },
+    { id: 'disco', name: 'Discokugel', from: 'Discoplanet', price: 'star', tip: 'Jetzt müssen die Krallenflieger tanzen.', faces: m => { const y = m.bot(-36) - 17, R = 12, ring = [-90, -50, -16, 16, 50, 90].map(d => d / 180 * Math.PI), at = (e, i) => [-38 + Math.cos(e) * Math.cos(i / 8 * TAU) * R, y + Math.sin(e) * R, Math.cos(e) * Math.sin(i / 8 * TAU) * R]; const out = [face([[-39, y + R, 0], [-37, y + R, 0], [-37, y + R + 8, 0], [-39, y + R + 8, 0]], STEEL)]; for (let k = 0; k < 5; k++) for (let i = 0; i < 8; i++) out.push(face([at(ring[k], i), at(ring[k], i + 1), at(ring[k + 1], i + 1), at(ring[k + 1], i)], (i + k) % 3 ? [225, 232, 255] : [255, 130, 220])); return out; } }
   ]
 };
 for (const k in PARTS) for (const p of PARTS[k]) { p.cat = k; p.key = k + '.' + p.id; }
@@ -151,18 +161,19 @@ function planeModel(build) {
   const m = b ? b.m : DEFAULT_M, parts = [];
   const put = (p) => parts.push({ key: p.key, faces: p.faces(m), dyn: p.dyn && ((t, st) => p.dyn(m, t, st)) });
   for (const c of CATS) {
-    if (c.k === 'def') for (const id of build.def) put(PART['def.' + id]);
+    if (MULTI.includes(c.k)) for (const id of build[c.k]) put(PART[c.k + '.' + id]);
     else if (build[c.k]) put(PART[c.k + '.' + build[c.k]]);
   }
   return { parts };
 }
 function planeStats(build) {
   const g = (k) => build[k] ? PART[k + '.' + build[k]] : {};
-  const has = (id) => build.def.includes(id);
+  const has = (id) => build.def.includes(id), star = (id) => build.star.includes(id);
   return {
     hp: g('body').hp || 0, speed: 205 + (g('eng').sp || 0), climb: 250 + (g('wing').up || 0),
     omega: 2.5 + (g('wing').om || 0) * .8 + (g('tail').om || 0) * .8, aim: g('cock').aim || 1, gun: g('gun').id ? g('gun') : null,
-    shield: has('schild'), magnet: has('magnet'), rear: has('heck'), rockets: has('raketen'), drone: has('drohne')
+    shield: has('schild'), magnet: has('magnet'), rear: has('heck'), rockets: has('raketen'), drone: has('drohne'),
+    big: star('zoom'), frost: star('frost'), fire: star('feuer'), rainbow: star('regenbogen'), rings: star('ringe'), disco: star('disco')
   };
 }
 
@@ -217,7 +228,7 @@ const FOES = {
       ...mirror([0, 1, 2, 3].map(i => face([[60 - i * 7, -8, 5 + i * 3.4], [53 - i * 7, -8, 8 + i * 3.4], [57 - i * 7, -19, 7 + i * 3.4]], BONE)))], { fx: 12, fy: -20, fz: 17, h: 12, claw: 46, ex: 44, ey: 11, ez: 13, er: 9.5, fl: [[-60, 8, 0, 13], [-14, -4, 60, 9], [-14, -4, -60, 9]] }) }
 };
 // König Kralle: der Chef mit Krone
-FOES.koenig = Object.assign({}, FOES.chef, { name: 'König Kralle', hp: 90, speed: 150, r: 125, sc: 2.5, king: 1, coins: 60, pal: [[150, 80, 255], GOLD, [255, 240, 160]],
+FOES.koenig = Object.assign({}, FOES.chef, { name: 'König Kralle', hp: FOES.spatz.hp, speed: 150, r: 125, sc: 2.5, king: 1, coins: 60, pal: [[150, 80, 255], GOLD, [255, 240, 160]],
   model: { parts: [...FOES.chef.model.parts, { key: 'krone', faces: [0, 1, 2, 3, 4, 5].map(i => { const a = i / 6 * TAU, b = (i + 1) / 6 * TAU, c = (a + b) / 2; return face([[14 + Math.cos(a) * 15, 24, Math.sin(a) * 14], [14 + Math.cos(b) * 15, 24, Math.sin(b) * 14], [14 + Math.cos(b) * 16, 34, Math.sin(b) * 15], [14 + Math.cos(c) * 20, 50, Math.sin(c) * 18], [14 + Math.cos(a) * 16, 34, Math.sin(a) * 15]], GOLD); }) }] } });
 
 // Laserfarben zum Aussuchen: [Hauptfarbe, Zweitfarbe, Glas]

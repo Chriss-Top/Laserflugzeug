@@ -59,7 +59,7 @@ function drawModel(g, model, o) {
   }
   items.sort((a, b) => a.d - b.d);
   g.save();
-  g.translate(o.x, o.y); g.scale(o.sc, o.sc);
+  g.translate(o.x, o.y); if (o.rot) g.rotate(o.rot); g.scale(o.sc, o.sc);
   if (o.alpha !== undefined) g.globalAlpha = o.alpha;
   g.lineJoin = 'round';
   const back = Math.cos(o.yaw || 0) < 0 ? -1 : 1;
@@ -139,22 +139,23 @@ function starPath(x, y, r) {
 //  Welt draußen: Abendhimmel, Berge, Dorf
 // ===================================================================
 let WORLD_H = 720;            // sichtbare Höhe, zu zweit 920 (weiter weg)
-const TOP_Y = -1700;
+const TOP_Y = -4700;
 function groundY(x) { return 610 + 28 * Math.sin(x * .0021) + 18 * Math.sin(x * .0053 + 1.3) + 8 * Math.sin(x * .013 + .4); }
 
-function drawSky(w, h, up) {           // up: 0 = am Boden, 1 = ganz oben
+const skyTop = (up, sp) => rgb(mix(mix([44, 22, 92], [12, 5, 34], up), [8, 3, 24], sp));
+function drawSky(w, h, up, sp = 0) {   // up: 0 = am Boden, 1 = ganz oben; sp: 1 = Weltall
   const g = ctx.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0, rgb(mix([44, 22, 92], [12, 5, 34], up)));
-  g.addColorStop(.45, rgb(mix([136, 48, 128], [40, 18, 84], up)));
-  g.addColorStop(.78, rgb(mix([240, 104, 104], [96, 36, 120], up)));
-  g.addColorStop(1, rgb(mix([255, 182, 112], [176, 62, 124], up)));
+  g.addColorStop(0, skyTop(up, sp));
+  g.addColorStop(.45, rgb(mix(mix([136, 48, 128], [40, 18, 84], up), [18, 8, 46], sp)));
+  g.addColorStop(.78, rgb(mix(mix([240, 104, 104], [96, 36, 120], up), [36, 14, 74], sp)));
+  g.addColorStop(1, rgb(mix(mix([255, 182, 112], [176, 62, 124], up), [58, 20, 92], sp)));
   ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
 }
 function drawStars(w, h, cx, cy, up) {
   ctx.fillStyle = '#fff';
   for (let i = 0; i < 90; i++) {
     const x = ((hash(i) * w * 1.1 - cx * .03) % (w * 1.1) + w * 1.1) % (w * 1.1), y = (hash(i + 500) * h * 1.2 - cy * .06) % (h * 1.2);
-    const a = clamp((.2 + up) * (1.2 - y / h), 0, 1) * (.6 + .4 * Math.sin(T * 2 + i));
+    const a = clamp((.2 + up) * (1.2 - y / h * (cy < -1700 ? .3 : 1)), 0, 1) * (.6 + .4 * Math.sin(T * 2 + i));
     if (a <= .02) continue;
     ctx.globalAlpha = a; const r = 1 + hash(i + 90) * 2; ctx.fillRect(x, y, r, r);
   }
@@ -176,7 +177,8 @@ function drawCloud(x, y, s, a) {
 // alles in Weltkoordinaten, cam = linke obere Ecke
 function drawWorld(cam, vw) {
   const up = clamp((720 - WORLD_H - cam.y) / 1700, 0, 1);
-  drawSky(vw, WORLD_H, up);
+  const sp = clamp((-1500 - cam.y) / 700, 0, 1);
+  drawSky(vw, WORLD_H, up, sp);
   drawStars(vw, WORLD_H, cam.x, cam.y, up);
   const sx = vw * .7, sy = 430 - cam.y * .22;
   if (sy < WORLD_H + 260) {
@@ -191,6 +193,7 @@ function drawWorld(cam, vw) {
   for (let i = Math.floor((cam.x - 200) / 420); i <= (cam.x + vw + 200) / 420; i++)
     for (let j = 0; j < 4; j++) { const k = i * 4 + j; drawCloud(i * 420 + hash(k) * 300, 330 - j * 480 - hash(k + 7) * 380, .6 + hash(k + 3) * .9, .2 + .16 * hash(k + 9)); }
   if (cam.y > -260) drawLand(cam.x, vw);
+  if (cam.y < -1400) for (const o of planetsIn(cam.x - 600, cam.x + vw + 600)) if (o.y + o.r * 2 > cam.y && o.y - o.r * 2 < cam.y + WORLD_H) drawPlanet(o);
   ctx.restore();
 }
 function drawLand(x0, vw) {

@@ -18,6 +18,19 @@ Auf dem Tablet lässt sich die Seite zum Startbildschirm hinzufügen (`manifest.
 4. **Chef rufen:** Knopf oder Taste **B**, dreimal pro Flug. Jeder Chefflieger ist stärker als der vorige und bringt ein goldenes Teil.
 5. **Ziel:** Nach 15 abgeschossenen Krallenfliegern (Kronenbalken) kommt **König Kralle**. Wer ihn erwischt, hat gewonnen.
 
+6. **Weltall:** Ganz weit nach oben fliegen. Dort gibt es keine Krallenflieger, aber sechs Kugelplaneten mit eigener Schwerkraft.
+   Einfach dagegenfliegen zum Landen, mit links und rechts um den Planeten fahren, mit *Steigen* wieder abheben.
+   Auf jedem Planeten steht ein Teil, das es nur dort gibt:
+
+   | Planet | Teil | Was es macht |
+   |---|---|---|
+   | Riesenplanet | Vergrößerungsknopf | Taste **G** (zu zweit auch **R**, Spieler 2: **.**) oder Knopf *Groß!*: so groß wie König Kralle, rammt kleine Flieger weg |
+   | Eisplanet | Froststrahler | Laser frieren Gegner ein |
+   | Feuerplanet | Feuerschweif | brennende Spur hinter dem Flugzeug |
+   | Bonbonplanet | Regenbogenspur | malt einen Regenbogen |
+   | Ringplanet | Laserringe | drei Ringe schützen das Flugzeug |
+   | Discoplanet | Discokugel | Gegner müssen tanzen |
+
 Sind alle Herzen weg, geht es ohne Verlust zurück in die Werkstatt. Der Boden federt weich ab.
 
 ## Steuerung (wie beim Vogelflug)
@@ -53,6 +66,7 @@ Erst wenn beide gleichzeitig ausfallen, geht es zurück in die Werkstatt.
 
 - `js/teile.js`: alle Bauteile, Gegner, Preise und Werte
 - `js/zeichnen.js`: 3D-Darstellung und Landschaft
+- `js/weltall.js`: Planeten und ihre besonderen Teile
 - `js/werkstatt.js`, `js/flug.js`: die beiden Spielteile
 - `js/spiel.js`: Spielstand (nur auf dem Gerät), Töne, Eingabe
 

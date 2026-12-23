@@ -17,7 +17,7 @@ const closest = (o) => { const a = alive(); return a.length < 2 ? a[0] || F.p : 
 function newPilot(id) {
   const st = planeStats(buildOf(id)), x = save.two ? 60 + id * 110 : 60;
   return { id, st, model: planeModel(buildOf(id)), pal: PAINTS[paintOf(id)], x, y: groundY(x) - 60, vy: -190 - id * 60, yaw: 0, circ: 0, left: 0, z: 0, bank: 0, look: 1,
-    hp: st.hp, inv: 3, cd: 0, roll: 0, rollCd: 0, sh: st.shield ? 1 : 0, shT: 0, rocket: 3, drone: 1, prevTurn: 0, power: 1, out: 0 };
+    hp: st.hp, inv: 3, cd: 0, roll: 0, rollCd: 0, sh: st.shield ? 1 : 0, shT: 0, rocket: 3, drone: 1, prevTurn: 0, power: 1, out: 0, land: null, esc: 0, rot: 0, size: 1, giant: false };
 }
 function startFlight() {
   scene = 'fly';
@@ -25,11 +25,12 @@ function startFlight() {
   const ps = crew().map(newPilot);
   F = {
     ps, p: ps[0], seed: Math.random() * 99, t: 0, over: 0, calls: BOSS_CALLS, spawn: 9, king: false, kingT: 4, help: touch ? 5 : 11, shake: 0,
-    foes: [], shots: [], bombs: [], coins: [], items: [], bits: [], fx: [], texts: [], chunks: new Set(), cam: { x: 60 - view().vw * .3, y: 720 - WORLD_H }
+    foes: [], shots: [], bombs: [], coins: [], items: [], bits: [], fx: [], texts: [], trail: [], tip: 22, chunks: new Set(), cam: { x: 60 - view().vw * .3, y: 720 - WORLD_H }
   };
   $('hud').hidden = false; $('shop').hidden = true;
   document.querySelectorAll('.pad').forEach((d, i) => { if (save.two) d.style.setProperty('--pc', rgb(PAINTS[paintOf(i)].p[0])); else d.style.removeProperty('--pc'); });
   showHelp();
+  document.querySelectorAll('.pad .big kbd').forEach((k, i) => { k.textContent = i ? '.' : save.two ? 'R' : 'G'; });
   clearInput(); hud();
 }
 function showHelp() {
@@ -53,6 +54,7 @@ function hud() {
     if (p.st.shield) h += icon('heart', p.sh ? 'sh' : 'gone');
     return '<div class="' + (p.out ? 'out' : '') + '">' + h + '</div>';
   }).join('');
+  document.querySelectorAll('.pad .big').forEach((b, i) => { b.hidden = !(F.ps[i] && F.ps[i].st.big); });
   $('fCoins').textContent = save.coins;
   [...$('bBoss').querySelectorAll('i')].forEach((d, i) => d.classList.toggle('used', i >= F.calls));
   $('bBoss').disabled = !F.calls;
@@ -66,10 +68,10 @@ function fillChunk(i) {
   F.chunks.add(i);
   const r = (n) => hash(i * 17.3 + n * 3.1 + F.seed), S = 760, x0 = i * S;
   
-  for (let band = 0; band < 3; band++) {
-    if (band && r(band + 20) < .35) continue;
-    const y = band === 0 ? 470 - r(1) * 300 : 470 - 380 * band - r(band + 1) * 320, x = x0 + r(band + 5) * 300, k = Math.floor(r(band + 9) * 4), big = band === 2;
-    const put = (dx, dy) => { const X = x + dx, Y = Math.min(y + dy, groundY(X) - 70); F.coins.push({ x: X, y: Y, a: dx * .01, v: big ? 5 : 1 }); };
+  for (let band = 0; band < 11; band++) {
+    if (band && r(band + 20) < (band > 2 ? .55 : .35)) continue;
+    const y = band === 0 ? 470 - r(1) * 300 : 470 - 380 * band - r(band + 1) * 320, x = x0 + r(band + 5) * 300, k = Math.floor(r(band + 9) * 4), big = band === 2 || band > 2 && r(band + 40) < .2;
+    const put = (dx, dy) => { const X = x + dx, Y = Math.min(y + dy, groundY(X) - 70); if (Y < SPACE_Y && planetsIn(X - 600, X + 600).some(o => Math.hypot(o.x - X, o.y - Y) < o.r + 110)) return; F.coins.push({ x: X, y: Y, a: dx * .01, v: big ? 5 : 1 }); };
     if (big) { put(0, 0); put(90, 0); put(180, 0); }
     else if (k === 0) for (let j = 0; j < 6; j++) put(j * 56, 0);
     else if (k === 1) for (let j = 0; j < 7; j++) put(j * 54, -90 * Math.sin(j / 6 * Math.PI));
@@ -87,8 +89,8 @@ const label = (x, y, s, c = '#fff') => F.texts.push({ x, y, s, c, t: 1.3 });
 function spawnFoe(type, lvl = 1) {
   const d = FOES[type], { vw } = view(), p = alive()[Math.floor(Math.random() * alive().length)] || F.p, side = Math.random() < .3 ? -facing(p) : facing(p);
   const e = {
-    type, d, x: F.cam.x + vw / 2 + side * (vw / 2 + 200 + d.r), y: clamp(p.y + (Math.random() - .6) * 320, TOP_Y + 200, groundY(p.x) - 220),
-    vy: 0, yaw: side > 0 ? Math.PI : 0, circ: 0, left: 0, z: 0, bank: 0, hp: Math.round((d.hp + (d.boss ? (lvl - 1) * 14 : 0)) * (d.boss && save.two ? 1.5 : 1)), flee: 0, open: 0, hurt: 0, wob: Math.random() * TAU, bomb: 3, model: d.model, fall: 0, spin: 0
+    type, d, x: F.cam.x + vw / 2 + side * (vw / 2 + 200 + d.r), y: clamp(p.y + (Math.random() - .6) * 320, SPACE_Y + 250, groundY(p.x) - 220),
+    vy: 0, yaw: side > 0 ? Math.PI : 0, circ: 0, left: 0, z: 0, bank: 0, hp: Math.round((d.hp + (d.boss ? (lvl - 1) * 14 : 0)) * (d.boss && !d.king && save.two ? 1.5 : 1)), flee: 0, open: 0, hurt: 0, wob: Math.random() * TAU, bomb: 3, model: d.model, fall: 0, spin: 0
   };
   e.max = e.hp;
   F.foes.push(e);
@@ -96,6 +98,7 @@ function spawnFoe(type, lvl = 1) {
 }
 function callBoss() {
   if (scene !== 'fly' || F.over || !F.calls) return;
+  if (F.p.y < SPACE_Y) return banner('Im Weltall ist es ruhig. Der Chef wartet unten!', 2.4);
   F.calls--;
   spawnFoe('chef', BOSS_CALLS - F.calls);
   banner('Ein Chefflieger kommt!', 2.4); say('Achtung, ein Chefflieger!'); sfx.boss(); hud();
@@ -111,12 +114,18 @@ const banked = (e, dt) => { e.bank += ((e.circ ? e.circ * .5 : 0) - e.bank) * Ma
 
 function updateFoe(e, dt) {
   const p = closest(e), d = e.d;
-  e.hurt -= dt;
+  e.hurt -= dt; e.ice -= dt; e.dance -= dt;
   if (e.fall) {                                     // abgeschossen: trudelt zu Boden
     e.fall += dt; e.vy = Math.min(560, e.vy + 420 * dt); e.spin += dt * 5;
     e.x += facing(e) * d.speed * .8 * dt; e.y += e.vy * dt;
     if (Math.random() < dt * 34) smoke(e.x + (Math.random() - .5) * 30, e.y, Math.random() < .4 ? [255, 150, 60] : [90, 50, 110], 9 * d.sc);
     if (e.y > groundY(e.x) - 14) crash(e);
+    return;
+  }
+  if (e.ice > 0) { e.y = Math.min(e.y + 25 * dt, groundY(e.x) - 55 * d.sc); return; }      // eingefroren
+  if (e.dance > 0) {                                                                    // tanzt zur Discokugel
+    e.yaw += dt * 6; e.y += Math.sin(T * 10) * 130 * dt; e.bank = Math.sin(T * 10) * .4; e.open = .5 + .5 * Math.sin(T * 10); e.circ = 0;
+    if (e.dance <= dt) e.yaw = facing(e) > 0 ? 0 : Math.PI;
     return;
   }
   const dx = p.x - e.x, dy = p.y - e.y, dist = Math.hypot(dx, dy), f = facing(e);
@@ -128,13 +137,14 @@ function updateFoe(e, dt) {
   e.x += d.speed * far * Math.cos(e.yaw) * dt;
   const ty = e.flee > 0 ? p.y - 260 : p.y + Math.sin(T * 1.7 + e.wob) * 55;
   e.vy += (clamp((ty - e.y) * 1.3, -d.speed * .8, d.speed * .8) - e.vy) * Math.min(1, dt * 2.2);
-  e.y = Math.min(e.y + e.vy * dt, groundY(e.x) - 55 * d.sc);
+  e.y = Math.max(SPACE_Y + 200, Math.min(e.y + e.vy * dt, groundY(e.x) - 55 * d.sc));        // ins Weltall kommen sie nicht
   for (const o of F.foes) if (o !== e && !o.fall && Math.hypot(o.x - e.x, o.y - e.y) < (o.d.r + d.r) * .9) e.y += (e.y < o.y ? -1 : 1) * 60 * dt;
   e.open += ((dist < 330 && e.flee <= 0 ? .75 + .25 * Math.sin(T * 9) : .1) - e.open) * Math.min(1, dt * 6);
   if (Math.abs(dx) > 2300) { e.x = p.x + facing(p) * 1300; e.yaw = facing(p) > 0 ? Math.PI : 0; e.circ = 0; }
   // zuschnappen
-  if (dist < d.r * .78 + 26 && e.flee <= 0 && !F.over) {
+  if (dist < d.r * .78 + 26 * p.size && e.flee <= 0 && !F.over) {
     if (p.roll > 0) { e.flee = 1.4; label(p.x, p.y - 60, 'Ausgewichen!'); }
+    else if (p.giant && !d.boss) { hitFoe(e, 99, e.x, e.y); label(p.x, p.y - 170, 'Rums!', '#ffe35c'); }     // Riesen rammen kleine Flieger weg
     else if (p.inv <= 0) { hurtMe(p); e.flee = d.boss ? 2.2 : 2.8; e.open = 0; }
   }
   if (d.boss && dist < 1000 && (e.bomb -= dt) < 0 && !F.over) {
@@ -202,13 +212,17 @@ function hurtMe(p) {
 const nearest = (x, y, dir, range) => { let b = null, bd = range; for (const e of F.foes) { if (e.fall) continue; const dx = e.x - x, d = Math.hypot(dx, e.y - y); if (d < bd && (!dir || dx * dir > -30)) { b = e; bd = d; } } return b; };
 function shoot(x, y, dir, ang, dmg, c, aim, o) { F.shots.push(Object.assign({ x, y, vx: Math.cos(ang) * dir * 980, vy: Math.sin(ang) * 980, dmg, c, aim, t: 1 }, o)); }
 function fire(p, st, pal) {
-  const g = st.gun, dir = facing(p), tilt = clamp(p.vy / 900, -.25, .25);
+  const n0 = F.shots.length, z = p.size, g = st.gun, dir = facing(p), tilt = clamp(p.vy / 900, -.25, .25);
   p.cd = g.cd;
   g.rays.forEach((r, i) => {
     const off = Math.abs(r) > 1 ? r : 0, a = Math.abs(r) > 1 ? 0 : r;
-    shoot(p.x + dir * 55, p.y + 8 + off, dir, tilt + a, g.dmg, g.rainbow ? hue((T * .8 + i * .2) % 1) : g.id === 'gold' ? GOLD : pal.rainbow ? hue((T * .5) % 1) : pal.p[0], st.aim, { w: g.dmg > 1 ? 1.5 : 1 });
+    shoot(p.x + dir * 55 * z, p.y + 8 + off * z, dir, tilt + a, g.dmg + (p.giant ? 1 : 0), g.rainbow ? hue((T * .8 + i * .2) % 1) : g.id === 'gold' ? GOLD : pal.rainbow ? hue((T * .5) % 1) : pal.p[0], st.aim, { w: (g.dmg > 1 ? 1.5 : 1) * (p.giant ? 1.8 : 1), frost: st.frost });
   });
   if (st.rear) shoot(p.x - dir * 50, p.y - 10, -dir, 0, 1, pal.p[1], st.aim, { w: .9 });
+  if (p.land) for (const s of F.shots.slice(n0)) {     // auf dem Planeten schräg stehend schießen
+    const c = Math.cos(p.rot), q = Math.sin(p.rot), x = s.x - p.x, y = s.y - p.y, vx = s.vx, vy = s.vy;
+    s.x = p.x + x * c - y * q; s.y = p.y + x * q + y * c; s.vx = vx * c - vy * q; s.vy = vx * q + vy * c;
+  }
   sfx.laser(g.dmg);
 }
 
@@ -231,6 +245,9 @@ function updateMe(p, i, dt) {
   p.inv -= dt; p.cd -= dt; p.rollCd -= dt;
   if (F.t < 1.1) i.flap = true;                                   // Start aus der Werkstatt
   const turn = i.left ? -1 : i.right ? 1 : 0;
+  starPower(p, i, dt);
+  if (p.land && F.over) p.land = null;
+  if (p.land) { onPlanet(p, i, turn, dt); p.prevTurn = turn; } else {
   if (!p.circ && turn && turn !== p.prevTurn) { const f = facing(p); p.circ = f; p.left = turn === f ? TAU : Math.PI; }
   p.prevTurn = turn;
   turnStep(p, st.omega, dt, turn); banked(p, dt);
@@ -239,16 +256,19 @@ function updateMe(p, i, dt) {
   if (p.roll > 0) p.roll -= dt;
 
   if (F.over) p.vy += 260 * dt;
-  else if (i.flap) p.vy = Math.max(-st.climb, p.vy - 900 * dt);
+  else if (i.flap && !(p.esc > .4 && p.ey > .3)) p.vy = Math.max(-st.climb, p.vy - 900 * dt);
   else {
-    const room = groundY(p.x) - 60 - p.y, target = i.dive ? lerp(20, DIVE, clamp((room - 20) / 140, 0, 1)) : lerp(-10, SINK, clamp((room - 40) / 120, 0, 1));
+    const room = groundY(p.x) - 60 - p.y, target = i.dive ? lerp(20, DIVE, clamp((room - 20) / 140, 0, 1)) : lerp(-10, SINK, clamp((room - 40) / 120, 0, 1)) * (p.y < SPACE_Y ? .25 : 1);
     p.vy += (target - p.vy) * Math.min(1, dt * (i.dive ? 4 : 2.6));
   }
   p.power += ((i.flap ? 1.25 : i.dive ? .5 : .75) - p.power) * Math.min(1, dt * 6);
   p.x += st.speed * (i.dive ? 1.15 : 1) * Math.cos(p.yaw) * dt; p.y += p.vy * dt;
   if (p.y < TOP_Y) { p.y = TOP_Y; p.vy = Math.max(0, p.vy); }
-  const gy = groundY(p.x) - 34;
-  if (p.y > gy) { p.y = gy; if (p.vy > 60 && !F.over) sfx.nope(); p.vy = F.over ? 0 : -170; puff(p.x, gy + 26, [255, 200, 120], 6, 200, 4); }   // federt weich ab
+  p.rot -= p.rot * Math.min(1, dt * 5); pullOf(p, dt);
+  const gy = groundY(p.x) - 34 * p.size;
+  if (p.y > gy) { p.y = gy; if (p.vy > 60 && !F.over) sfx.nope(); p.vy = F.over ? 0 : -170; puff(p.x, gy + 26 * p.size, [255, 200, 120], 6, 200, 4); }
+  }
+  takeGifts(p);   // federt weich ab
 
   if (i.fire && st.gun && p.cd <= 0) fire(p, st, pal);
   if (i.fire && !st.gun && !F.noGun) { F.noGun = 1; banner('Bau dir in der Werkstatt eine Laserkanone ein!', 2.8); }
@@ -259,7 +279,7 @@ function updateMe(p, i, dt) {
   for (const c of F.coins) {
     const dx = p.x - c.x, dy = p.y - c.y, d = Math.hypot(dx, dy);
     if (st.magnet && d < 250 && !F.over) { c.x += dx / d * 520 * dt; c.y += dy / d * 520 * dt; }
-    if (d < 62 && !F.over && !c.gone) { c.gone = 1; gain(c.v, c.x, c.y); }
+    if (d < 30 + 32 * p.size && !F.over && !c.gone) { c.gone = 1; gain(c.v, c.x, c.y); }
   }
 }
 function gain(v, x, y) {
@@ -277,14 +297,16 @@ function updateFlight(dt) {
   const ins = inputs();
   for (const q of F.ps) updateMe(q, ins[q.id], dt);
   if (F.ps.length > 1 && alive().length > 1) {       // zusammenbleiben: keiner fliegt aus dem Bild
-    const [a, b] = F.ps, dx = b.x - a.x, dy = b.y - a.y, ox = Math.abs(dx) - (vw - 260), oy = Math.abs(dy) - 600;
-    if (ox > 0) { a.x += Math.sign(dx) * ox / 2; b.x -= Math.sign(dx) * ox / 2; }
-    if (oy > 0) { a.y += Math.sign(dy) * oy / 2; b.y -= Math.sign(dy) * oy / 2; }
+    const [a, b] = F.ps, dx = b.x - a.x, dy = b.y - a.y, ox = Math.abs(dx) - (vw - 260), oy = Math.abs(dy) - 600, ka = a.land ? 0 : b.land ? 1 : .5, kb = 1 - ka;
+    if (ox > 0) { a.x += Math.sign(dx) * ox * ka; b.x -= Math.sign(dx) * ox * kb; }
+    if (oy > 0) { a.y += Math.sign(dy) * oy * ka; b.y -= Math.sign(dy) * oy * kb; }
   }
 
   // Nachschub an Krallenfliegern
   const foes = F.foes.filter(e => !e.fall), boss = foes.some(e => e.d.boss), total = save.kills + save.kings * KING_AT;
-  if (!F.over && (F.spawn -= dt) < 0) {
+  const calm = alive().every(q => q.y < SPACE_Y + 300);         // im Weltall ist Ruhe
+  if (!F.over && !PLANETS.some(q => save.own['star.' + q.id]) && !boss && F.p.y > SPACE_Y && (F.tip -= dt) < 0) { F.tip = 90; banner('Flieg ganz nach oben! Im Weltall gibt es Planeten.', 3.4); say('Flieg ganz nach oben! Im Weltall gibt es Planeten.'); }
+  if (!F.over && !calm && (F.spawn -= dt) < 0) {
     F.spawn = 3.5 + Math.random() * 3;
     if (foes.length < (boss ? 1 : Math.min(3, 1 + Math.floor(total / 4))) + (save.two ? 1 : 0)) {
       const pool = ['spatz', 'spatz', total > 1 && 'falke', total > 1 && 'falke', total > 3 && 'geier', total > 3 && 'geier', total > 5 && 'brummer', total > 5 && 'brummer'].filter(Boolean);
@@ -292,8 +314,9 @@ function updateFlight(dt) {
       if (!save.met) { save.met = 1; banner('Achtung, ' + e.d.name + '!', 2.2); sfx.warn(); }
     }
   }
-  if (!F.over && save.kills >= KING_AT && !F.king && !boss && (F.kingT -= dt) < 0) { F.king = true; spawnFoe('koenig'); banner('König Kralle kommt!', 3); say('Achtung! König Kralle kommt!'); sfx.boss(); }
+  if (!F.over && save.kills >= KING_AT && !F.king && !boss && !calm && (F.kingT -= dt) < 0) { F.king = true; spawnFoe('koenig'); banner('König Kralle kommt!', 3); say('Achtung! König Kralle kommt!'); sfx.boss(); }
   for (const e of [...F.foes]) updateFoe(e, dt);
+  updateTrail(dt);
 
   for (const s of F.shots) {
     s.t -= dt;
@@ -306,13 +329,13 @@ function updateFlight(dt) {
       if (e && Math.abs(e.y - s.y) < 90 + s.aim * 55) s.vy += clamp((e.y - s.y) * 9, -1, 1) * 900 * s.aim * dt;
     }
     s.x += s.vx * dt; s.y += s.vy * dt;
-    for (const e of F.foes) if (!e.fall && Math.hypot(e.x - s.x, (e.y - s.y) * 1.15) < e.d.r * .8 + 14) { s.t = 0; hitFoe(e, s.dmg, s.x, s.y); break; }
+    for (const e of F.foes) if (!e.fall && Math.hypot(e.x - s.x, (e.y - s.y) * 1.15) < e.d.r * .8 + 14) { s.t = 0; hitFoe(e, s.dmg, s.x, s.y); if (s.frost && !e.fall) { e.ice = e.d.boss ? 1.2 : 3; e.dance = 0; } break; }
     if (s.t > 0) for (const b of F.bombs) if (Math.hypot(b.x - s.x, b.y - s.y) < 44) { b.t = 0; s.t = 0; puff(b.x, b.y, [220, 130, 255], 14, 260, 6); sfx.hit(); break; }
     if (s.y > groundY(s.x)) { s.t = 0; puff(s.x, s.y - 4, s.c, 4, 150, 3); }
   }
   for (const b of F.bombs) {
     b.t -= dt; b.x += b.vx * dt; b.y += b.vy * dt;
-    for (const p of alive()) if (Math.hypot(b.x - p.x, b.y - p.y) < 48 && !F.over && b.t > 0 && p.roll <= 0) { b.t = 0; if (p.inv <= 0) hurtMe(p); }
+    for (const p of alive()) if (Math.hypot(b.x - p.x, b.y - p.y) < 20 + 28 * p.size && !F.over && b.t > 0 && p.roll <= 0) { b.t = 0; if (p.inv <= 0) hurtMe(p); }
     if (b.y > groundY(b.x)) b.t = 0;
   }
   for (const i of F.items) {
@@ -341,14 +364,16 @@ function pose(e, sc, extra) {
   const depth = clamp(e.z, -1, 1);
   return Object.assign({ x: e.x, y: e.y, sc: sc * (1 + .32 * depth), yaw: e.yaw, pitch: clamp(-e.vy / 420, -.7, .5), roll: e.bank }, extra);
 }
+const ICE = [[150, 225, 255], [215, 245, 255], [240, 250, 255]];
 function drawFlight() {
   const { s, vw, oy } = view(), cam = F.cam, pal = F.p.pal, sh = CALM ? 0 : F.shake;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  if (oy > 0) { ctx.fillStyle = rgb(mix([44, 22, 92], [12, 5, 34], clamp((720 - WORLD_H - cam.y) / 1700, 0, 1))); ctx.fillRect(0, 0, W, oy + 1); }
+  if (oy > 0) { ctx.fillStyle = skyTop(clamp((720 - WORLD_H - cam.y) / 1700, 0, 1), clamp((-1500 - cam.y) / 700, 0, 1)); ctx.fillRect(0, 0, W, oy + 1); }
   ctx.setTransform(DPR * s, 0, 0, DPR * s, (Math.random() - .5) * sh * DPR, (oy + (Math.random() - .5) * sh) * DPR);
   drawWorld(cam, vw);
   ctx.save(); ctx.translate(-cam.x, -cam.y);
-  const vis = (o, m = 60) => o.x > cam.x - m && o.x < cam.x + vw + m;
+  const vis = (o, m = 60) => o.x > cam.x - m && o.x < cam.x + vw + m && o.y > cam.y - m && o.y < cam.y + WORLD_H + m;
+  drawTrail();
   for (const c of F.coins) if (vis(c)) { drawCoin(c.x, c.y, c.v > 1 ? 30 : 21, T * 3 + c.a); if (c.v > 1) { ctx.fillStyle = '#fff3b8'; starPath(c.x, c.y, 13); ctx.fill(); } }
   for (const f of F.fx) if (vis(f, 200)) {
     const k = f.t / f.m;
@@ -360,7 +385,11 @@ function drawFlight() {
     path(ctx, b.q, true); ctx.fillStyle = rgb(mix([24, 8, 48], b.c, .5)); ctx.fill(); ctx.strokeStyle = rgb(b.c); ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
   }
   const list = F.foes.filter(e => vis(e, 260)).map(e => [e.z, () => {
-    drawModel(ctx, e.model, pose(e, e.d.sc, { pal: e.d.pal, st: { open: e.fall ? 1 : e.open }, power: e.fall ? 0 : .8, flash: e.hurt > 0, roll: e.fall ? e.spin : e.bank, pitch: e.fall ? -.6 : clamp(-e.vy / 420, -.5, .5) }));
+    drawModel(ctx, e.model, pose(e, e.d.sc, { pal: e.ice > 0 ? ICE : e.d.pal, st: { open: e.fall ? 1 : e.open }, power: e.fall ? 0 : .8, flash: e.hurt > 0, roll: e.fall ? e.spin : e.bank, pitch: e.fall ? -.6 : clamp(-e.vy / 420, -.5, .5) }));
+    if (e.ice > 0 && !e.fall) {
+      const q = e.d.r * 1.15; ctx.save(); ctx.translate(e.x, e.y); ctx.beginPath(); for (let k = 0; k < 7; k++) ctx.lineTo(Math.cos(k / 7 * TAU + .3) * q * (k % 2 ? 1.05 : 1.2), Math.sin(k / 7 * TAU + .3) * q * (k % 2 ? .85 : 1)); ctx.closePath();
+      ctx.fillStyle = 'rgba(170,230,255,.32)'; ctx.fill(); ctx.strokeStyle = '#e8faff'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+    }
     if (!e.fall && (e.d.boss || e.hp < e.max)) {
       const w = e.d.boss ? 190 : 70, y = e.y - (e.d.king ? 175 : 66 * e.d.sc);
       ctx.fillStyle = '#170a28'; ctx.fillRect(e.x - w / 2 - 3, y - 3, w + 6, e.d.boss ? 18 : 13); ctx.fillStyle = e.d.boss ? '#ffc933' : '#ff6a5e'; ctx.fillRect(e.x - w / 2, y, w * clamp(e.hp / e.max, 0, 1), e.d.boss ? 12 : 7);
@@ -373,13 +402,15 @@ function drawFlight() {
       return;
     }
     if (save.two) {
-      ctx.fillStyle = rgb(p.pal.p[0]); ctx.beginPath(); ctx.arc(p.x, p.y - 84, 17, 0, TAU); ctx.fill();
-      ctx.fillStyle = '#170a28'; ctx.font = '700 25px Fredoka, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(p.id + 1, p.x, p.y - 75);
+      ctx.fillStyle = rgb(p.pal.p[0]); ctx.beginPath(); ctx.arc(p.x, p.y - 84 * p.size, 17, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#170a28'; ctx.font = '700 25px Fredoka, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(p.id + 1, p.x, p.y - 84 * p.size + 9);
     }
     if (p.inv > 0 && F.t > 3 && p.roll <= 0 && !F.over && !p.out && Math.sin(T * 32) > .3) return;
-    drawModel(ctx, p.model, pose(p, 1.02, { pal: p.pal.p, rainbow: p.pal.rainbow, power: F.over || p.out ? 0 : p.power, roll: p.roll > 0 ? (1 - p.roll / .8) * TAU * facing(p) : p.bank }));
+    drawBehind(p); drawRings(p, false);
+    drawModel(ctx, p.model, pose(p, 1.02 * p.size, { rot: p.rot, pal: p.pal.p, rainbow: p.pal.rainbow, power: F.over || p.out ? 0 : p.power, roll: p.roll > 0 ? (1 - p.roll / .8) * TAU * facing(p) : p.bank }));
     if (F.over && Math.random() < .5) smoke(p.x, p.y, [120, 80, 150], 9);
-    if (p.sh) { const a = .5 + .2 * Math.sin(T * 4); ctx.strokeStyle = rgb([110, 225, 255], a); ctx.lineWidth = 3; ctx.fillStyle = rgb([110, 225, 255], .09); ctx.beginPath(); ctx.ellipse(p.x, p.y - 8, 100, 70, 0, 0, TAU); ctx.fill(); ctx.stroke(); }
+    drawRings(p, true);
+    if (p.sh) { const a = .5 + .2 * Math.sin(T * 4); ctx.strokeStyle = rgb([110, 225, 255], a); ctx.lineWidth = 3; ctx.fillStyle = rgb([110, 225, 255], .09); ctx.beginPath(); ctx.ellipse(p.x, p.y - 8, 100 * p.size, 70 * p.size, 0, 0, TAU); ctx.fill(); ctx.stroke(); }
   }]);
   list.sort((a, b) => a[0] - b[0]).forEach(l => l[1]());
   for (const q of F.shots) if (vis(q)) {
@@ -398,9 +429,10 @@ function drawFlight() {
   for (const x of F.texts) { ctx.globalAlpha = clamp(x.t * 2, 0, 1); ctx.strokeStyle = '#170a28'; ctx.lineWidth = 7; ctx.strokeText(x.s, x.x, x.y); ctx.fillStyle = x.c; ctx.fillText(x.s, x.x, x.y); }
   ctx.globalAlpha = 1;
   ctx.restore();
+  drawPlanetArrows(cam, vw);
   // Pfeile am Rand: von dort kommt ein Krallenflieger
   for (const e of F.foes) {
-    if (e.fall) continue;
+    if (e.fall || F.p.y < SPACE_Y) continue;
     const ex = e.x - cam.x, ey = e.y - cam.y;
     if (ex > -30 && ex < vw + 30 && ey > -30 && ey < WORLD_H + 30) continue;
     const X = clamp(ex, 46, vw - 46), Y = clamp(ey, 190, WORLD_H - 170), a = Math.atan2(ey - Y, ex - X), r = (e.d.boss ? 30 : 21) * (1 + .12 * Math.sin(T * 8));

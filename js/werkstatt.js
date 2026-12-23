@@ -14,7 +14,7 @@ const crew = () => save.two ? [0, 1] : [0];
 
 const complete = (w) => NEEDED.every(k => buildOf(w)[k]);
 const ready = () => crew().every(complete);
-const isOn = (p) => p.cat === 'def' ? B().def.includes(p.id) : B()[p.cat] === p.id;
+const isOn = (p) => MULTI.includes(p.cat) ? B()[p.cat].includes(p.id) : B()[p.cat] === p.id;
 const owns = (p) => p.price === 0 || !!save.own[p.key];
 
 function openShop() {
@@ -33,18 +33,18 @@ function refreshShop(full) {
   $('sCoins').textContent = save.coins;
   const paint = PAINTS[P()];
   $('tabs').innerHTML = CATS.map(c => {
-    const done = c.k === 'def' ? B().def.length : B()[c.k];
+    const done = MULTI.includes(c.k) ? B()[c.k].length : B()[c.k];
     return '<button role="tab" data-k="' + c.k + '" aria-selected="' + (c.k === shop.cat) + '" class="' + (!done && NEEDED.includes(c.k) && c.k !== shop.cat ? 'todo' : '') + '"><canvas></canvas>' + c.name + (done ? icon('check', 'ok') : '') + '</button>';
   }).join('');
   for (const b of $('tabs').children) {
-    const k = b.dataset.k, id = k === 'def' ? 'schild' : B()[k] || PARTS[k][0].id, p = PART[k + '.' + id];
+    const k = b.dataset.k, id = !MULTI.includes(k) && B()[k] || PARTS[k][0].id, p = PART[k + '.' + id];
     drawThumb(b.firstChild, p.faces(DEFAULT_M), p.dyn && ((t) => p.dyn(DEFAULT_M, t).filter(f => !f.pilot)), paint);
   }
   const x = $('cards').scrollLeft;
   $('cards').innerHTML = PARTS[shop.cat].map(p => {
     const own = owns(p), price = p.price, special = typeof price === 'string';
     const cls = ['card', isOn(p) && 'in', !own && special && 'lock', !own && !special && price > save.coins && 'poor', save.fresh[p.key] && 'fresh'].filter(Boolean).join(' ');
-    const foot = isOn(p) ? 'Eingebaut' : own ? 'Einbauen' : price === 'loot' ? icon('claw') + 'Beute' : price === 'gold' ? icon('crown') + 'Vom Chef' : icon('coin') + price;
+    const foot = isOn(p) ? 'Eingebaut' : own ? 'Einbauen' : price === 'loot' ? icon('claw') + 'Beute' : price === 'gold' ? icon('crown') + 'Vom Chef' : price === 'star' ? icon('planet') + p.from : icon('coin') + price;
     return '<button class="' + cls + '" data-key="' + p.key + '"><canvas></canvas><b>' + p.name + '</b><small>' + foot + '</small></button>';
   }).join('');
   for (const b of $('cards').querySelectorAll('.card')) { const p = PART[b.dataset.key]; drawThumb(b.querySelector('canvas'), p.faces(DEFAULT_M), p.dyn && ((t) => p.dyn(DEFAULT_M, t)), paint); }
@@ -56,7 +56,7 @@ function refreshShop(full) {
     .map(([n, v]) => '<div>' + n + pips(Math.round(v)) + '</div>').join('');
   $('paint').innerHTML = PAINTS.map((p, i) => '<button aria-label="' + p.name + '" aria-pressed="' + (i === P()) + '" style="background-color:' + rgb(p.p[0]) + (p.rainbow ? ';background-image:conic-gradient(#ff6a6a,#ffe35c,#6bff8d,#5cd8ff,#c08bff,#ff6a6a)' : '') + '"></button>').join('');
 
-  const empty = !CATS.some(c => c.k === 'def' ? B().def.length : B()[c.k]);
+  const empty = !CATS.some(c => MULTI.includes(c.k) ? B()[c.k].length : B()[c.k]);
   $('paint').hidden = $('bNew').hidden = empty;
   $('bFly').hidden = !ready();
   const miss = NEEDED.find(k => !B()[k]);
@@ -89,14 +89,15 @@ function usePart(p, el) {
   if (!owns(p)) {
     if (p.price === 'loot') return nope('Hol dir das Teil von einem Krallenflieger!');
     if (p.price === 'gold') return nope('Dieses Teil hat der Chef!');
+    if (p.price === 'star') return nope('Flieg ins Weltall zum ' + p.from + '!');
     if (p.price > save.coins) return nope('Noch ' + (p.price - save.coins) + (p.price - save.coins === 1 ? ' Münze sammeln!' : ' Münzen sammeln!'));
     save.coins -= p.price; save.own[p.key] = 1; sfx.buy();
   }
   delete save.fresh[p.key];
   const was = complete(shop.who);
-  if (p.cat === 'def') {
-    const i = B().def.indexOf(p.id);
-    if (i >= 0) { B().def.splice(i, 1); sfx.tick(); } else { B().def.push(p.id); startGrow(p); }
+  if (MULTI.includes(p.cat)) {
+    const l = B()[p.cat], i = l.indexOf(p.id);
+    if (i >= 0) { l.splice(i, 1); sfx.tick(); } else { l.push(p.id); startGrow(p); }
   } else if (B()[p.cat] === p.id) { B()[p.cat] = null; sfx.tick(); }
   else { B()[p.cat] = p.id; startGrow(p); }
   if (isOn(p) && !was) {
