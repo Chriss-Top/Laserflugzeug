@@ -7,6 +7,8 @@ ein eigenes Flugzeug und fliegt damit gegen die Krallenflieger.
 
 `index.html` im Browser öffnen. Es muss nichts installiert werden, und es wird nichts von fremden Servern geladen.
 
+Auf dem Tablet lässt sich die Seite zum Startbildschirm hinzufügen (`manifest.webmanifest`, Bilder in `icons/`).
+
 ## So wird gespielt
 
 1. **Bauen:** Rumpf, Tragfläche, Leitwerk, Cockpit und Antrieb antippen (oder aufs Flugzeug ziehen).

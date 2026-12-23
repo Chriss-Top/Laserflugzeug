@@ -4,9 +4,9 @@
 // ===================================================================
 const cv = document.getElementById('c');
 const ctx = cv.getContext('2d');
-let W = 0, H = 0, DPR = 1, T = 0;
+let W = 0, H = 0, DPR = 1, T = 0, sharp = 2;     // sharp: höchste Bildschärfe, sinkt auf langsamen Tablets
 function resize() {
-  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  DPR = Math.min(window.devicePixelRatio || 1, sharp);
   W = window.innerWidth; H = window.innerHeight;
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
 }

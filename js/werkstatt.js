@@ -204,7 +204,7 @@ function drawShop() {
   ctx.restore();
   arch(); ctx.strokeStyle = '#ffc933'; ctx.lineWidth = 7; ctx.stroke(); ctx.restore();
   // Regale links und rechts
-  if (gx > 150 && bottom > 330) for (const s of [0, 1]) {
+  if (gx > 150 && bottom > 370) for (const s of [0, 1]) {
     const bx = s ? gx + gw + 34 : 24, bw = gx - 58;
     for (let r = 0; r < 2; r++) {
       const y = floor - 34 - r * gh * .3;

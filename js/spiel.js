@@ -176,8 +176,17 @@ $('bBoss').onclick = (e) => { callBoss(); e.currentTarget.blur(); };
 document.body.classList.toggle('mute', save.mute);
 
 // ---- Hauptschleife ----
-let last = 0;
+let last = 0, slowT = 0, slowN = 0;
+// Ruckelt es (unter 40 Bilder je Sekunde), wird etwas gröber, dafür flüssiger gezeichnet
+function watchSpeed(ms) {
+  if (ms <= 0 || ms > 400) return;
+  slowT += ms;
+  if (++slowN < 90) return;
+  if (slowT / slowN > 25 && DPR > .75) { sharp = Math.max(.75, DPR - .35); resize(); }
+  slowT = slowN = 0;
+}
 function frame(now) {
+  if (last) watchSpeed(now - last);
   const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
   if (!paused()) { T += dt; if (scene === 'shop') updateShop(dt); else updateFlight(dt); }
   if (scene === 'shop') drawShop(); else drawFlight();
