@@ -2,7 +2,7 @@
 // ===================================================================
 //  Flug: gleiche Steuerung wie beim Vogelspiel
 //  (ziehen = steigen, drücken = Sturzflug, links/rechts = 3D-Drehung,
-//  gedrückt halten = weiterkreisen)
+//  Taste in Flugrichtung = schneller)
 // ===================================================================
 const SINK = 38, DIVE = 260;
 const KING_AT = 15;           // so viele Krallenflieger bis König Kralle kommt
@@ -17,7 +17,7 @@ const closest = (o) => { const a = alive(); return a.length < 2 ? a[0] || F.p : 
 function newPilot(id) {
   const st = planeStats(buildOf(id)), x = save.two ? 60 + id * 110 : 60;
   return { id, st, model: planeModel(buildOf(id)), pal: PAINTS[paintOf(id)], x, y: groundY(x) - 60, vy: -190 - id * 60, yaw: 0, circ: 0, left: 0, z: 0, bank: 0, look: 1,
-    hp: st.hp, inv: 3, cd: 0, roll: 0, rollCd: 0, sh: st.shield ? 1 : 0, shT: 0, rocket: 3, drone: 1, prevTurn: 0, power: 1, out: 0, land: null, esc: 0, rot: 0, size: 1, giant: false };
+    hp: st.hp, inv: 3, cd: 0, roll: 0, rollCd: 0, sh: st.shield ? 1 : 0, shT: 0, rocket: 3, drone: 1, power: 1, out: 0, land: null, esc: 0, rot: 0, size: 1, giant: false, boost: 1 };
 }
 function startFlight() {
   scene = 'fly';
@@ -103,12 +103,12 @@ function callBoss() {
   spawnFoe('chef', BOSS_CALLS - F.calls);
   banner('Ein Chefflieger kommt!', 2.4); say('Achtung, ein Chefflieger!'); sfx.boss(); hud();
 }
-function turnStep(e, omega, dt, hold) {
+function turnStep(e, omega, dt) {
   if (!e.circ) { e.z -= e.z * Math.min(1, dt * 1.3); return; }
   const step = omega * dt;
   e.yaw += e.circ * step; e.left -= step;
   e.z = clamp(e.z + Math.sin(e.yaw) * omega * .5 * dt, -.2, 1.2);
-  if (e.left <= 0) { if (hold) e.left += Math.PI; else { e.yaw = facing(e) > 0 ? 0 : Math.PI; e.circ = 0; } }
+  if (e.left <= 0) { e.yaw = facing(e) > 0 ? 0 : Math.PI; e.circ = 0; }
 }
 const banked = (e, dt) => { e.bank += ((e.circ ? e.circ * .5 : 0) - e.bank) * Math.min(1, dt * 6); };
 
@@ -247,10 +247,12 @@ function updateMe(p, i, dt) {
   const turn = i.left ? -1 : i.right ? 1 : 0;
   starPower(p, i, dt);
   if (p.land && F.over) p.land = null;
-  if (p.land) { onPlanet(p, i, turn, dt); p.prevTurn = turn; } else {
-  if (!p.circ && turn && turn !== p.prevTurn) { const f = facing(p); p.circ = f; p.left = turn === f ? TAU : Math.PI; }
-  p.prevTurn = turn;
-  turnStep(p, st.omega, dt, turn); banked(p, dt);
+  if (p.land) { onPlanet(p, i, turn, dt); } else {
+  // Taste gegen die Flugrichtung: umdrehen. Taste in Flugrichtung: schneller, solange sie gedrückt ist.
+  if (!p.circ && turn && turn !== facing(p)) { p.circ = facing(p); p.left = Math.PI; }
+  const fast = !p.circ && turn === facing(p);
+  p.boost += ((fast ? 1.4 : 1) - p.boost) * Math.min(1, dt * 5);
+  turnStep(p, st.omega, dt); banked(p, dt);
   p.look += (facing(p) - p.look) * Math.min(1, dt * 1.2);
   if (i.roll && p.roll <= 0 && p.rollCd <= 0) { p.roll = .8; p.rollCd = 1.6; p.inv = Math.max(p.inv, .9); sfx.roll(); }
   if (p.roll > 0) p.roll -= dt;
@@ -261,8 +263,8 @@ function updateMe(p, i, dt) {
     const room = groundY(p.x) - 60 - p.y, target = i.dive ? lerp(20, DIVE, clamp((room - 20) / 140, 0, 1)) : lerp(-10, SINK, clamp((room - 40) / 120, 0, 1)) * (p.y < SPACE_Y ? .25 : 1);
     p.vy += (target - p.vy) * Math.min(1, dt * (i.dive ? 4 : 2.6));
   }
-  p.power += ((i.flap ? 1.25 : i.dive ? .5 : .75) - p.power) * Math.min(1, dt * 6);
-  p.x += st.speed * (i.dive ? 1.15 : 1) * Math.cos(p.yaw) * dt; p.y += p.vy * dt;
+  p.power += ((i.flap ? 1.25 : i.dive ? .5 : .75) + (fast ? .7 : 0) - p.power) * Math.min(1, dt * 6);
+  p.x += st.speed * (i.dive ? 1.15 : 1) * p.boost * Math.cos(p.yaw) * dt; p.y += p.vy * dt;
   if (p.y < TOP_Y) { p.y = TOP_Y; p.vy = Math.max(0, p.vy); }
   p.rot -= p.rot * Math.min(1, dt * 5); pullOf(p, dt);
   const gy = groundY(p.x) - 34 * p.size;

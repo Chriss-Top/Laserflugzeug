@@ -33,13 +33,13 @@ Auf dem Tablet lässt sich die Seite zum Startbildschirm hinzufügen (`manifest.
 
 Sind alle Herzen weg, geht es ohne Verlust zurück in die Werkstatt. Der Boden federt weich ab.
 
-## Steuerung (wie beim Vogelflug)
+## Steuerung (ähnlich wie beim Vogelflug)
 
 | | Tastatur | Tablet, Handy, Maus |
 |---|---|---|
 | Steigen | ↓ oder S oder Leertaste | halten |
 | Sturzflug | ↑ oder W | nach unten wischen |
-| Drehen (halten = kreisen) | ← → oder A D | zur Seite wischen |
+| Umdrehen, in Flugrichtung: schneller | ← → oder A D | zur Seite wischen |
 | Laser | Enter oder E | gelber Knopf |
 | Ausweichrolle | Shift oder Q | Kreis malen |
 | Hoch und Runter tauschen | U | |
