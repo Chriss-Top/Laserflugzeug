@@ -175,6 +175,22 @@ $('bHome').onclick = goHome;
 $('bBoss').onclick = (e) => { callBoss(); e.currentTarget.blur(); };
 document.body.classList.toggle('mute', save.mute);
 
+// ---- Neue Version? ----
+// Browser heben Seiten gern eine Weile auf. Darum in der Werkstatt nachsehen, ob es eine neuere
+// Version gibt, und sie dann gleich laden. Der Spielstand bleibt dabei erhalten.
+const VERSION = +document.documentElement.dataset.v;
+async function checkVersion() {
+  if (!/(^|\.)github\.io$|^localhost$/.test(location.hostname)) return;
+  try {
+    const v = (await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json()).version;
+    if (!(v > VERSION) || scene !== 'shop' || shop.launch || paused() || sessionStorage.getItem('lf-neu') === String(v)) return;
+    sessionStorage.setItem('lf-neu', v);              // je Version nur einmal versuchen
+    store(); location.replace(location.pathname + '?v=' + v);
+  } catch (_) {}
+}
+checkVersion();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
+
 // ---- Hauptschleife ----
 let last = 0, slowT = 0, slowN = 0;
 // Ruckelt es (unter 40 Bilder je Sekunde), wird etwas gröber, dafür flüssiger gezeichnet

@@ -62,6 +62,11 @@ Erst wenn beide gleichzeitig ausfallen, geht es zurück in die Werkstatt.
 | Rolle | Q oder Shift links | Shift rechts oder Strg rechts |
 | Tablet | linke Bildhälfte | rechte Bildhälfte |
 
+## Versionsnummer
+
+Sie steht in der Werkstatt beim Titel. Vor jedem Veröffentlichen `python3 scripts/version.py` aufrufen: Das zählt sie hoch und sorgt dafür,
+dass Browser keine alten Dateien weiterbenutzen. Das Spiel sieht beim Start und beim Zurückkehren nach, ob es eine neuere Version gibt, und lädt sie selbst.
+
 ## Aufbau
 
 - `js/teile.js`: alle Bauteile, Gegner, Preise und Werte
