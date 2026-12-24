@@ -225,6 +225,7 @@ function drawHangar() {
   ctx.strokeStyle = '#ffc933'; ctx.lineWidth = 6; ctx.stroke();
   ctx.fillStyle = '#170a28'; ctx.beginPath(); ctx.moveTo(-150, y); ctx.lineTo(-150, y - 90); ctx.quadraticCurveTo(0, y - 200, 150, y - 90); ctx.lineTo(150, y); ctx.fill();
   glowDot(0, y - 70, 90, [60, 235, 255], .7);
+  if (F && F.turret) return;
   ctx.fillStyle = '#ffc933'; ctx.font = '700 25px Fredoka, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Werkstatt', 0, y - 200);
 }
 function drawCoin(x, y, r, t) {

@@ -148,6 +148,7 @@ $('bNew').onclick = () => dialog('<h2>Neu bauen?</h2><p>Deine Münzen und Teile 
     ['Nein, behalten', null, 1], ['Ja, alles löschen', () => { const { flip, mute, two } = save; save = Object.assign(newSave(), { flip, mute, two }); shop.who = 0; shop.cat = 'body'; store(); refreshShop(true); }]])],
   ['Weiterbauen', null]]);
 $('bFly').onclick = launch;
+$('bTower').onclick = (e) => { e.currentTarget.blur(); startTower(); };
 function launch() {
   if (!ready() || shop.launch || scene !== 'shop') return;
   shop.launch = .001; shop.grow = {}; shop.mate = null; $('shop').hidden = true;
@@ -158,6 +159,7 @@ function shopKey(c) {
   const i = CATS.findIndex(x => x.k === shop.cat);
   if (c === 'Tab' || c === 'KeyE') selectCat(CATS[(i + 1) % CATS.length].k);
   else if (c === 'KeyF' || c === 'KeyS') launch();
+  else if (c === 'KeyL') startTower();
   else if (c === 'KeyP' && save.two) setWho(1 - shop.who);
   else if (/^Digit[1-6]$/.test(c)) { const p = PARTS[shop.cat][+c[5] - 1]; if (p) usePart(p, $('cards').querySelectorAll('.card')[+c[5] - 1]); }
   else if (c === 'ArrowRight' || c === 'ArrowLeft') {

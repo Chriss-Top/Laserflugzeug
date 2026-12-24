@@ -222,13 +222,13 @@ const FOES = {
   brummer: { name: 'Krallenbrummer', hp: 8, speed: 115, r: 66, sc: 1.25, coins: 8, loot: ['body.krallen', 'gun.krallen'],
     pal: [[255, 70, 120], [130, 90, 255], [255, 200, 220]],
     model: foe([[50, -4, 5, 5], [38, 0, 20, 20], [4, 0, 27, 26], [-34, 4, 16, 16], [-56, 8, 6, 6]], 8, [...batWing(6, 20, 88, .08, 8), fin([[-34, 18], [-62, 44], [-56, 8]], 0, 1)], { fx: 10, fy: -22, fz: 16, h: 10, claw: 36, ex: 38, ey: 11, ez: 14, er: 9, fl: [[-10, -10, 50, 8], [-10, -10, -50, 8]] }) },
-  chef: { name: 'Chefflieger', hp: 30, speed: 140, r: 100, sc: 1.9, boss: 1, coins: 20,
+  chef: { name: 'Chefflieger', hp: 6, speed: 140, r: 100, sc: 1.9, boss: 1, coins: 20,
     pal: [[255, 60, 70], [255, 205, 60], [255, 240, 160]],
     model: foe([[62, -6, 4, 4], [44, 0, 19, 18], [6, 2, 25, 23], [-36, 5, 14, 13], [-60, 8, 6, 6]], 8, [...batWing(6, 18, 110, .18, 34), ...batWing(-30, 10, 52, .3, 24), fin([[-26, 18], [-70, 54], [-60, 8]], 0, 1),
       ...mirror([0, 1, 2, 3].map(i => face([[60 - i * 7, -8, 5 + i * 3.4], [53 - i * 7, -8, 8 + i * 3.4], [57 - i * 7, -19, 7 + i * 3.4]], BONE)))], { fx: 12, fy: -20, fz: 17, h: 12, claw: 46, ex: 44, ey: 11, ez: 13, er: 9.5, fl: [[-60, 8, 0, 13], [-14, -4, 60, 9], [-14, -4, -60, 9]] }) }
 };
 // König Kralle: der Chef mit Krone
-FOES.koenig = Object.assign({}, FOES.chef, { name: 'König Kralle', hp: FOES.spatz.hp, speed: 150, r: 125, sc: 2.5, king: 1, coins: 60, pal: [[150, 80, 255], GOLD, [255, 240, 160]],
+FOES.koenig = Object.assign({}, FOES.chef, { name: 'König Kralle', hp: 1, speed: 150, r: 125, sc: 2.5, king: 1, coins: 60, pal: [[150, 80, 255], GOLD, [255, 240, 160]],
   model: { parts: [...FOES.chef.model.parts, { key: 'krone', faces: [0, 1, 2, 3, 4, 5].map(i => { const a = i / 6 * TAU, b = (i + 1) / 6 * TAU, c = (a + b) / 2; return face([[14 + Math.cos(a) * 15, 24, Math.sin(a) * 14], [14 + Math.cos(b) * 15, 24, Math.sin(b) * 14], [14 + Math.cos(b) * 16, 34, Math.sin(b) * 15], [14 + Math.cos(c) * 20, 50, Math.sin(c) * 18], [14 + Math.cos(a) * 16, 34, Math.sin(a) * 15]], GOLD); }) }] } });
 
 // Laserfarben zum Aussuchen: [Hauptfarbe, Zweitfarbe, Glas]

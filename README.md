@@ -48,6 +48,12 @@ Sind alle Herzen weg, geht es ohne Verlust zurück in die Werkstatt. Der Boden f
 Hoch- und Runter-Taste lassen sich umkehren: in der Werkstatt links den Knopf mit den Pfeiltasten drücken oder jederzeit **U**.
 Die Leertaste steigt immer, Wischen und Halten bleiben gleich.
 
+## Laserturm
+
+In der Werkstatt oben auf **Laserturm** drücken (oder Taste L). Dann steuert man den Laser auf dem Werkstattdach und schießt die Krallenflieger ab,
+die draußen herumfliegen: dorthin tippen, wo es hinschießen soll, oder mit links/rechts zielen und mit der Lasertaste schießen.
+Münzen, Bauteile und der Kronenbalken zählen genauso wie im Flug. Zu zweit hat jeder einen eigenen Turm. Der Werkstatt kann nichts passieren.
+
 ## Zu zweit
 
 In der Werkstatt oben auf die **zwei Figuren** drücken. Jeder baut sein eigenes Flugzeug (mit den Knöpfen 1 und 2 wechseln, oder Taste P).
@@ -71,6 +77,7 @@ dass Browser keine alten Dateien weiterbenutzen. Das Spiel sieht beim Start und 
 
 - `js/teile.js`: alle Bauteile, Gegner, Preise und Werte
 - `js/zeichnen.js`: 3D-Darstellung und Landschaft
+- `js/turm.js`: Laserturm auf der Werkstatt
 - `js/weltall.js`: Planeten und ihre besonderen Teile
 - `js/werkstatt.js`, `js/flug.js`: die beiden Spielteile
 - `js/spiel.js`: Spielstand (nur auf dem Gerät), Töne, Eingabe

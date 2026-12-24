@@ -34,6 +34,9 @@ h1 { position: relative; margin: 0; font-size: clamp(24px, 4vw, 38px); font-weig
 #mode button { width: 48px; height: 40px; border-radius: 20px; background: none; display: grid; place-items: center; }
 #mode button + button svg { width: 32px; }
 #mode button[aria-pressed=true] { background: var(--ink); color: var(--night); }
+#bTower { height: 46px; min-width: 46px; border-radius: 23px; padding: 0 16px 0 11px; display: flex; align-items: center; gap: 7px; background: var(--coral); color: #2b0600; font-size: 18px; font-weight: 600; }
+@media (max-width: 860px) { #bTower { padding: 0 11px; } #bTower span { display: none; } }
+.turret #hearts, .turret .pad { display: none !important; }
 #go { display: flex; justify-content: center; align-items: center; gap: 12px; padding: 0 8px; pointer-events: none; }
 #go button { pointer-events: auto; }
 .who { display: none; flex: 0 1 132px; height: 66px; margin-bottom: 12px; padding: 2px 6px; border-radius: 18px; background: var(--plum2); align-items: center; justify-content: center; gap: 2px; font-size: 26px; font-weight: 700; }
@@ -151,7 +154,7 @@ body:not(.touch) .pad > :not(.big) { display: none; }
   .who { flex-basis: 92px; height: 54px; }
   .who canvas { width: 58px; height: 40px; }
   #shop header { flex-direction: column; align-items: flex-start; gap: 19px; }
-  #stats { top: calc(108px + var(--t)); }
+  #stats, #paint { top: calc(108px + var(--t)); }
   #bFlip { top: calc(216px + var(--t)); }
   #tabs button { font-size: 0; height: 48px; }
   #hud .right { right: calc(12px + var(--r)); top: calc(66px + var(--t)); flex-direction: column; align-items: flex-end; }
