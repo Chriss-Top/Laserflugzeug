@@ -187,7 +187,7 @@ function crash(e) {
   const won = [], take = (p) => { save.own[p.key] = 1; save.fresh[p.key] = 1; won.push(p); };
   if (e.d.boss) {
     save.bosses++;
-    if (e.d.king && !owns(PART['gun.ball'])) take(PART['gun.ball']);
+    if (e.d.king && !owns(PART['gun.ball'])) { take(PART['gun.ball']); takeKingBall(); }
     for (let i = 0; i < (e.d.king ? 2 : 1); i++) { const g = ['gun', 'wing', 'eng', 'body', 'cock', 'tail'].map(k => PART[k + '.gold']).find(p => !owns(p)); if (g) take(g); }
   } else {
     const l = e.d.loot.map(k => PART[k]).find(p => !owns(p));
@@ -201,8 +201,8 @@ function crash(e) {
   store(); hud();
 }
 function winKing(ball) {
-  sfx.win(); say('Du hast König Kralle erwischt!');
-  dialog(icon('crown', 'big') + '<h2>Du hast König Kralle erwischt!</h2><p>Du bist der beste Laserflieger der Welt.' + (save.kings > 1 ? ' Schon ' + save.kings + ' Mal gewonnen!' : '') + (ball ? ' In der Werkstatt liegt jetzt seine Ballkanone!' : '') + '</p>', [['Weiterfliegen', null, 1], ['Zur Werkstatt', goHome]]);
+  sfx.win(); say('Du hast König Kralle erwischt!' + (ball ? ' Jetzt hast du seinen Ball! Schieß ihn ab, er fliegt immer weiter.' : ''));
+  dialog(icon('crown', 'big') + '<h2>Du hast König Kralle erwischt!</h2><p>Du bist der beste Laserflieger der Welt.' + (save.kings > 1 ? ' Schon ' + save.kings + ' Mal gewonnen!' : '') + (ball ? ' Jetzt hast du seinen Ball! Schieß ihn ab, er fliegt immer weiter.' : '') + '</p>', [['Weiterfliegen', null, 1], ['Zur Werkstatt', goHome]]);
 }
 function hurtMe(p) {
   p.inv = 2; F.shake = 8;
@@ -432,7 +432,7 @@ function drawFlight() {
     beam(q.x - q.vx / l * n, q.y - q.vy / l * n, q.x, q.y, q.c, q.w || 1.3);
   }
   for (const b of F.balls) if (vis(b, 200)) drawBall(b);
-  for (const b of F.bombs) { glowDot(b.x, b.y, 46, [200, 90, 255]); ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(T * 5); ctx.fillStyle = '#ffeccd'; for (let i = 0; i < 3; i++) { ctx.rotate(TAU / 3); ctx.beginPath(); ctx.moveTo(8, -7); ctx.quadraticCurveTo(28, -6, 22, 14); ctx.quadraticCurveTo(20, 2, 8, 5); ctx.fill(); } ctx.restore(); }
+  for (const b of F.bombs) drawClawBall(b.x, b.y);
   for (const i of F.items) {
     if (i.part) {
       glowDot(i.x, i.y, 95, [255, 214, 80], .8);

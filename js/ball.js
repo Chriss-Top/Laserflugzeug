@@ -6,7 +6,7 @@
 const MAX_BALLS = 8;          // so viele Bälle je Spieler; danach wird der nächste eigene Ball wieder geladen und neu geschossen
 
 function throwBall(p, st, pal, dir, tilt) {
-  const a = (dir > 0 ? tilt : Math.PI - tilt) + (p.land ? p.rot : 0), c = Math.cos(a), n = Math.sin(a), z = p.size;
+  const a = p.tower ? p.aim : (dir > 0 ? tilt : Math.PI - tilt) + (p.land ? p.rot : 0), c = Math.cos(a), n = Math.sin(a), z = p.size;
   const mine = F.balls.filter(b => b.p === p), near = (b) => (b.free ? 0 : 1e6) + Math.hypot(b.x - p.x, b.y - p.y);
   const ball = mine.length < MAX_BALLS ? {} : mine.sort((a, b) => near(a) - near(b))[0];
   if (!ball.p) F.balls.push(ball);
@@ -41,11 +41,19 @@ function updateBalls(dt) {
     for (const q of F.bombs) if (q.t > 0 && Math.hypot(q.x - b.x, q.y - b.y) < 30 + b.r) { q.t = 0; puff(q.x, q.y, [220, 130, 255], 14, 260, 6); sfx.hit(); }
   }
 }
-function drawBall(b) {
-  b.tail.forEach(([x, y], i) => { const k = i / b.tail.length; ctx.fillStyle = rgb(b.c, k * .35); ctx.beginPath(); ctx.arc(x, y, b.r * (.3 + k * .6), 0, TAU); ctx.fill(); });
-  glowDot(b.x, b.y, b.r * 2.1, b.c);
-  const g = ctx.createRadialGradient(b.x - b.r * .35, b.y - b.r * .4, 1, b.x, b.y, b.r);
-  g.addColorStop(0, '#fff'); g.addColorStop(.4, rgb(b.c)); g.addColorStop(1, rgb(mix(b.c, [24, 8, 48], .55)));
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, TAU); ctx.fill();
-  ctx.strokeStyle = '#ffc933'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.ellipse(b.x, b.y, b.r, b.r * .35, T * 5, 0, TAU); ctx.stroke();
+// König Kralle ist besiegt: Sein Ball wird sofort eingebaut und kann gleich geschossen werden
+function takeKingBall() {
+  save.ballIn = 1;
+  for (const p of F.ps) { const b = buildOf(p.id); b.gun = 'ball'; p.st = planeStats(b); p.model = planeModel(b); p.cd = 0; }
+}
+function drawBall(b) {          // sieht aus wie der Ball von König Kralle, mit Ring in der Farbe des Spielers
+  const c = [200, 90, 255];
+  b.tail.forEach(([x, y], i) => { const k = i / b.tail.length; ctx.fillStyle = rgb(c, k * .35); ctx.beginPath(); ctx.arc(x, y, b.r * (.3 + k * .6), 0, TAU); ctx.fill(); });
+  drawClawBall(b.x, b.y, b.r / 24);
+  ctx.strokeStyle = rgb(b.c); ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 1.2, 0, TAU); ctx.stroke();
+}
+function drawClawBall(x, y, z = 1) {
+  glowDot(x, y, 46 * z, [200, 90, 255]); ctx.save(); ctx.translate(x, y); ctx.rotate(T * 5); ctx.scale(z, z); ctx.fillStyle = '#ffeccd';
+  for (let i = 0; i < 3; i++) { ctx.rotate(TAU / 3); ctx.beginPath(); ctx.moveTo(8, -7); ctx.quadraticCurveTo(28, -6, 22, 14); ctx.quadraticCurveTo(20, 2, 8, 5); ctx.fill(); }
+  ctx.restore();
 }

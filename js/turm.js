@@ -27,7 +27,9 @@ function updateTower(p, i, dt) {
     p.aim = clamp(p.aim + t * p.spin * 2.1 * dt, -Math.PI + .06, -.06);
   }
   if (!(finger || i.fire || i.flap) || p.cd > 0) return;
-  p.cd = TOWER_CD; p.kick = 1;
+  p.kick = 1;
+  if (p.st.gun && p.st.gun.ball) { p.cd = p.st.gun.cd; throwBall(p, p.st, p.pal, 1, 0); return sfx.laser(3); }
+  p.cd = TOWER_CD;
   // Zielhilfe: ist ein Gegner fast in der Schusslinie, dorthin schießen
   let a = p.aim, best = .16;
   for (const e of F.foes) if (!e.fall) { const q = Math.atan2(e.y - p.y, e.x - p.x), d = Math.abs(q - p.aim); if (d < best) { best = d; a = q; } }
