@@ -187,7 +187,7 @@ function crash(e) {
   const won = [], take = (p) => { save.own[p.key] = 1; save.fresh[p.key] = 1; won.push(p); };
   if (e.d.boss) {
     save.bosses++;
-    if (e.d.king && !owns(PART['gun.ball'])) { take(PART['gun.ball']); takeKingBall(); }
+    if (!owns(PART['gun.ball'])) { take(PART['gun.ball']); takeKingBall(); }
     for (let i = 0; i < (e.d.king ? 2 : 1); i++) { const g = ['gun', 'wing', 'eng', 'body', 'cock', 'tail'].map(k => PART[k + '.gold']).find(p => !owns(p)); if (g) take(g); }
   } else {
     const l = e.d.loot.map(k => PART[k]).find(p => !owns(p));
@@ -195,14 +195,14 @@ function crash(e) {
     else if (Math.random() < .4) { const rest = Object.values(PART).filter(p => typeof p.price === 'number' && !owns(p)); if (rest.length) take(rest[Math.floor(Math.random() * rest.length)]); }
   }
   won.forEach((p, i) => F.items.push({ part: p, x: e.x + i * 60, y: gy - 40, vy: -170, t: 0 }));
-  if (won.length) { const names = won.map(p => p.name).join(' und '); setTimeout(() => { if (scene === 'fly') { banner('Neues Teil: ' + names + '!', 3.2, won[0]); say('Neues Bauteil in der Werkstatt: ' + names); sfx.loot(); } }, 700); }
+  if (won.length) { const names = won.map(p => p.name).join(' und '); setTimeout(() => { if (scene === 'fly') { banner('Neues Teil: ' + names + '!', 3.2, won[0]); say(won[0] === PART['gun.ball'] ? 'Jetzt hast du die Ballkanone! Schieß los!' : 'Neues Bauteil in der Werkstatt: ' + names); sfx.loot(); } }, 700); }
   if (e.d.king) { save.kings++; save.kills = 0; F.king = false; F.kingT = 6; const ball = won.includes(PART['gun.ball']); setTimeout(() => winKing(ball), 3600); }
   else if (e.d.boss) setTimeout(() => { if (scene === 'fly' && !won.length) banner('Chefflieger besiegt!', 2.4); }, 500);
   store(); hud();
 }
 function winKing(ball) {
-  sfx.win(); say('Du hast König Kralle erwischt!' + (ball ? ' Jetzt hast du seinen Ball! Schieß ihn ab, er fliegt immer weiter.' : ''));
-  dialog(icon('crown', 'big') + '<h2>Du hast König Kralle erwischt!</h2><p>Du bist der beste Laserflieger der Welt.' + (save.kings > 1 ? ' Schon ' + save.kings + ' Mal gewonnen!' : '') + (ball ? ' Jetzt hast du seinen Ball! Schieß ihn ab, er fliegt immer weiter.' : '') + '</p>', [['Weiterfliegen', null, 1], ['Zur Werkstatt', goHome]]);
+  sfx.win(); say('Du hast König Kralle erwischt!' + (ball ? ' Jetzt hast du seinen Ball! Schieß ihn ab!' : ''));
+  dialog(icon('crown', 'big') + '<h2>Du hast König Kralle erwischt!</h2><p>Du bist der beste Laserflieger der Welt.' + (save.kings > 1 ? ' Schon ' + save.kings + ' Mal gewonnen!' : '') + (ball ? ' Jetzt hast du seinen Ball! Schieß ihn ab!' : '') + '</p>', [['Weiterfliegen', null, 1], ['Zur Werkstatt', goHome]]);
 }
 function hurtMe(p) {
   p.inv = 2; F.shake = 8;

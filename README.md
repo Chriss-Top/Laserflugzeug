@@ -16,9 +16,8 @@ Auf dem Tablet lässt sich die Seite zum Startbildschirm hinzufügen (`manifest.
 2. **Fliegen:** Münzen sammeln (ganz oben gibt es große für 5) und Krallenflieger abschießen. Sie stürzen ab und zerschellen.
 3. **Aufrüsten:** Ihre Bauteile liegen danach in der Werkstatt, andere kauft man mit Münzen. Zurück geht es jederzeit.
 4. **Chef rufen:** Knopf oder Taste **B**, dreimal pro Flug. Jeder Chefflieger ist stärker als der vorige und bringt ein goldenes Teil.
-5. **Ziel:** Nach 15 abgeschossenen Krallenfliegern (Kronenbalken) kommt **König Kralle**. Wer ihn erwischt, hat gewonnen und bekommt seinen Ball: Die **Ballkanone** wird sofort eingebaut, auch am Laserturm.
-   Ihre Bälle verschwinden nie. Sie holen sich einen Gegner nach dem anderen, bis man zurück in die Werkstatt geht (bis zu 8 Bälle je Spieler, danach wird ein vorhandener neu geschossen).
-
+   Der erste bringt auch die **Ballkanone**, sie wird sofort eingebaut (auch am Laserturm). Ihr Ball fliegt geradeaus durch getroffene Gegner hindurch.
+5. **Ziel:** Nach 15 abgeschossenen Krallenfliegern (Kronenbalken) kommt **König Kralle**. Wer ihn erwischt, hat gewonnen.
 6. **Weltall:** Ganz weit nach oben fliegen. Dort gibt es keine Krallenflieger, aber sechs Kugelplaneten mit eigener Schwerkraft.
    Einfach dagegenfliegen zum Landen, mit links und rechts um den Planeten fahren, mit *Steigen* wieder abheben.
    Auf jedem Planeten steht ein Teil, das es nur dort gibt:

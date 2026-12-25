@@ -70,7 +70,7 @@ const CATS = [
 const MULTI = ['def', 'star'];          // hiervon darf man alles gleichzeitig anbauen
 const NEEDED = ['body', 'wing', 'tail', 'cock', 'eng'];
 
-// price: 0 = von Anfang an da, Zahl = Münzen, 'loot' = Beute von Krallenfliegern, 'gold' = Beute vom Chef, 'king' = Beute von König Kralle
+// price: 0 = von Anfang an da, Zahl = Münzen, 'loot' = Beute von Krallenfliegern, 'gold' = Beute vom Chef
 const PARTS = {
   body: [
     body('pfeil', 'Pfeil', 0, 3, [[64, 0, 1, 1], [40, 0, 9, 9], [0, 1, 13, 12], [-40, 2, 8, 8], [-60, 4, 4, 4]], 6),
@@ -131,7 +131,7 @@ const PARTS = {
     { id: 'regenbogen', name: 'Regenbogenlaser', price: 160, dmg: 3, cd: .36, rays: [0], rainbow: 1, pow: 6, faces: m => { const y = m.bot(18) - 8; return [...loft([[34, y, 4, 4], [26, y, 9, 9], [0, y, 6, 6]], 8, k => k ? 1 : [255, 90, 200]), ...tube(56, 34, y, 0, 3.5, [120, 255, 160], 6)]; } },
     { id: 'krallen', name: 'Krallenkanone', price: 'loot', dmg: 2, cd: .3, rays: [-10, 10], pow: 7, faces: () => mirror([...tube(30, -2, -6, 40, 6, 0), face([[30, -1, 37], [30, -1, 43], [54, -8, 40]], BONE), face([[30, -11, 37], [30, -11, 43], [54, -8, 40]], BONE)]) },
     { id: 'gold', name: 'Goldkanone', price: 'gold', dmg: 3, cd: .28, rays: [-.13, 0, .13], pow: 8, faces: m => { const y = m.bot(18) - 7; return [...tube(34, 0, y, 0, 8, GOLD, 8), ...tube(60, 34, y, 0, 4, 1), ...mirror([...tube(26, -4, -6, 48, 5, GOLD), ...tube(50, 26, -6, 48, 2.5, 1, 4)])]; } },
-    { id: 'ball', name: 'Ballkanone', price: 'king', ball: 1, dmg: 3, cd: .6, rays: [0], pow: 9, faces: m => { const y = m.bot(18) - 9; return [...loft([[36, y, 11, 11], [28, y, 8, 8], [2, y, 9, 9], [-4, y, 5, 5]], 8, k => k ? 1 : GOLD), ...loft([[52, y, 1, 1], [47, y, 7, 7], [40, y, 9, 9], [33, y, 7, 7]], 8, [200, 90, 255])]; } }
+    { id: 'ball', name: 'Ballkanone', price: 'gold', ball: 1, dmg: 3, cd: .6, rays: [0], pow: 9, faces: m => { const y = m.bot(18) - 9; return [...loft([[36, y, 11, 11], [28, y, 8, 8], [2, y, 9, 9], [-4, y, 5, 5]], 8, k => k ? 1 : GOLD), ...loft([[52, y, 1, 1], [47, y, 7, 7], [40, y, 9, 9], [33, y, 7, 7]], 8, [200, 90, 255])]; } }
   ],
   // Schutz: hier darf man alles gleichzeitig anbauen
   def: [
