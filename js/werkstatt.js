@@ -44,7 +44,7 @@ function refreshShop(full) {
   $('cards').innerHTML = PARTS[shop.cat].map(p => {
     const own = owns(p), price = p.price, special = typeof price === 'string';
     const cls = ['card', isOn(p) && 'in', !own && special && 'lock', !own && !special && price > save.coins && 'poor', save.fresh[p.key] && 'fresh'].filter(Boolean).join(' ');
-    const foot = isOn(p) ? 'Eingebaut' : own ? 'Einbauen' : price === 'loot' ? icon('claw') + 'Beute' : price === 'gold' ? icon('crown') + 'Vom Chef' : price === 'star' ? icon('planet') + p.from : icon('coin') + price;
+    const foot = isOn(p) ? 'Eingebaut' : own ? 'Einbauen' : price === 'loot' ? icon('claw') + 'Beute' : price === 'gold' ? icon('crown') + 'Vom Chef' : price === 'king' ? icon('crown') + 'König' : price === 'star' ? icon('planet') + p.from : icon('coin') + price;
     return '<button class="' + cls + '" data-key="' + p.key + '"><canvas></canvas><b>' + p.name + '</b><small>' + foot + '</small></button>';
   }).join('');
   for (const b of $('cards').querySelectorAll('.card')) { const p = PART[b.dataset.key]; drawThumb(b.querySelector('canvas'), p.faces(DEFAULT_M), p.dyn && ((t) => p.dyn(DEFAULT_M, t)), paint); }
@@ -89,6 +89,7 @@ function usePart(p, el) {
   if (!owns(p)) {
     if (p.price === 'loot') return nope('Hol dir das Teil von einem Krallenflieger!');
     if (p.price === 'gold') return nope('Dieses Teil hat der Chef!');
+    if (p.price === 'king') return nope('Die Ballkanone hat König Kralle!');
     if (p.price === 'star') return nope('Flieg ins Weltall zum ' + p.from + '!');
     if (p.price > save.coins) return nope('Noch ' + (p.price - save.coins) + (p.price - save.coins === 1 ? ' Münze sammeln!' : ' Münzen sammeln!'));
     save.coins -= p.price; save.own[p.key] = 1; sfx.buy();

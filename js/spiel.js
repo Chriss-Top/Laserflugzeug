@@ -15,6 +15,7 @@ try {
       for (const c of CATS) if (!MULTI.includes(c.k) && b[c.k] && !PART[c.k + '.' + b[c.k]]) b[c.k] = null;
       for (const c of MULTI) b[c] = (b[c] || []).filter(id => PART[c + '.' + id]);
     }
+    if (save.kings && !save.own['gun.ball']) save.own['gun.ball'] = save.fresh['gun.ball'] = 1;      // König schon früher besiegt
     if (!PAINTS[save.paint]) save.paint = 0;
     if (!PAINTS[save.paint2]) save.paint2 = 3;
   }

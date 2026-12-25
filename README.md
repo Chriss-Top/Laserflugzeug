@@ -16,7 +16,8 @@ Auf dem Tablet lässt sich die Seite zum Startbildschirm hinzufügen (`manifest.
 2. **Fliegen:** Münzen sammeln (ganz oben gibt es große für 5) und Krallenflieger abschießen. Sie stürzen ab und zerschellen.
 3. **Aufrüsten:** Ihre Bauteile liegen danach in der Werkstatt, andere kauft man mit Münzen. Zurück geht es jederzeit.
 4. **Chef rufen:** Knopf oder Taste **B**, dreimal pro Flug. Jeder Chefflieger ist stärker als der vorige und bringt ein goldenes Teil.
-5. **Ziel:** Nach 15 abgeschossenen Krallenfliegern (Kronenbalken) kommt **König Kralle**. Wer ihn erwischt, hat gewonnen.
+5. **Ziel:** Nach 15 abgeschossenen Krallenfliegern (Kronenbalken) kommt **König Kralle**. Wer ihn erwischt, hat gewonnen und bekommt die **Ballkanone**:
+   Hat ihr Ball den ersten Gegner getroffen, fliegt er immer weiter und holt sich die nächsten, bis man zurück in die Werkstatt geht (bis zu 3 Bälle gleichzeitig).
 
 6. **Weltall:** Ganz weit nach oben fliegen. Dort gibt es keine Krallenflieger, aber sechs Kugelplaneten mit eigener Schwerkraft.
    Einfach dagegenfliegen zum Landen, mit links und rechts um den Planeten fahren, mit *Steigen* wieder abheben.
@@ -77,6 +78,7 @@ dass Browser keine alten Dateien weiterbenutzen. Das Spiel sieht beim Start und 
 
 - `js/teile.js`: alle Bauteile, Gegner, Preise und Werte
 - `js/zeichnen.js`: 3D-Darstellung und Landschaft
+- `js/ball.js`: Ballkanone
 - `js/turm.js`: Laserturm auf der Werkstatt
 - `js/weltall.js`: Planeten und ihre besonderen Teile
 - `js/werkstatt.js`, `js/flug.js`: die beiden Spielteile

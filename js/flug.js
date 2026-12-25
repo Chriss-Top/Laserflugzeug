@@ -25,7 +25,7 @@ function startFlight(turret = false) {
   const ps = crew().map(newPilot);
   F = {
     turret, ps, p: ps[0], seed: Math.random() * 99, t: 0, over: 0, calls: BOSS_CALLS, spawn: 9, king: false, kingT: 4, help: touch ? 5 : 11, shake: 0,
-    foes: [], shots: [], bombs: [], coins: [], items: [], bits: [], fx: [], texts: [], trail: [], tip: 22, chunks: new Set(), cam: { x: 60 - view().vw * .3, y: 720 - WORLD_H }
+    foes: [], shots: [], bombs: [], coins: [], items: [], bits: [], fx: [], texts: [], trail: [], balls: [], tip: 22, chunks: new Set(), cam: { x: 60 - view().vw * .3, y: 720 - WORLD_H }
   };
   if (turret) { ps.forEach(towerize); F.spawn = .8; F.cam = { x: -view().vw / 2, y: 720 - WORLD_H }; }
   document.body.classList.toggle('turret', turret);
@@ -187,6 +187,7 @@ function crash(e) {
   const won = [], take = (p) => { save.own[p.key] = 1; save.fresh[p.key] = 1; won.push(p); };
   if (e.d.boss) {
     save.bosses++;
+    if (e.d.king && !owns(PART['gun.ball'])) take(PART['gun.ball']);
     for (let i = 0; i < (e.d.king ? 2 : 1); i++) { const g = ['gun', 'wing', 'eng', 'body', 'cock', 'tail'].map(k => PART[k + '.gold']).find(p => !owns(p)); if (g) take(g); }
   } else {
     const l = e.d.loot.map(k => PART[k]).find(p => !owns(p));
@@ -195,13 +196,13 @@ function crash(e) {
   }
   won.forEach((p, i) => F.items.push({ part: p, x: e.x + i * 60, y: gy - 40, vy: -170, t: 0 }));
   if (won.length) { const names = won.map(p => p.name).join(' und '); setTimeout(() => { if (scene === 'fly') { banner('Neues Teil: ' + names + '!', 3.2, won[0]); say('Neues Bauteil in der Werkstatt: ' + names); sfx.loot(); } }, 700); }
-  if (e.d.king) { save.kings++; save.kills = 0; F.king = false; F.kingT = 6; setTimeout(winKing, 3600); }
+  if (e.d.king) { save.kings++; save.kills = 0; F.king = false; F.kingT = 6; const ball = won.includes(PART['gun.ball']); setTimeout(() => winKing(ball), 3600); }
   else if (e.d.boss) setTimeout(() => { if (scene === 'fly' && !won.length) banner('Chefflieger besiegt!', 2.4); }, 500);
   store(); hud();
 }
-function winKing() {
+function winKing(ball) {
   sfx.win(); say('Du hast König Kralle erwischt!');
-  dialog(icon('crown', 'big') + '<h2>Du hast König Kralle erwischt!</h2><p>Du bist der beste Laserflieger der Welt.' + (save.kings > 1 ? ' Schon ' + save.kings + ' Mal gewonnen!' : '') + '</p>', [['Weiterfliegen', null, 1], ['Zur Werkstatt', goHome]]);
+  dialog(icon('crown', 'big') + '<h2>Du hast König Kralle erwischt!</h2><p>Du bist der beste Laserflieger der Welt.' + (save.kings > 1 ? ' Schon ' + save.kings + ' Mal gewonnen!' : '') + (ball ? ' In der Werkstatt liegt jetzt seine Ballkanone!' : '') + '</p>', [['Weiterfliegen', null, 1], ['Zur Werkstatt', goHome]]);
 }
 function hurtMe(p) {
   p.inv = 2; F.shake = 8;
@@ -222,7 +223,8 @@ function shoot(x, y, dir, ang, dmg, c, aim, o) { F.shots.push(Object.assign({ x,
 function fire(p, st, pal) {
   const n0 = F.shots.length, z = p.size, g = st.gun, dir = facing(p), tilt = clamp(p.vy / 900, -.25, .25);
   p.cd = g.cd;
-  g.rays.forEach((r, i) => {
+  if (g.ball) throwBall(p, st, pal, dir, tilt);
+  else g.rays.forEach((r, i) => {
     const off = Math.abs(r) > 1 ? r : 0, a = Math.abs(r) > 1 ? 0 : r;
     shoot(p.x + dir * 55 * z, p.y + 8 + off * z, dir, tilt + a, g.dmg + (p.giant ? 1 : 0), g.rainbow ? hue((T * .8 + i * .2) % 1) : g.id === 'gold' ? GOLD : pal.rainbow ? hue((T * .5) % 1) : pal.p[0], st.aim, { w: (g.dmg > 1 ? 1.5 : 1) * (p.giant ? 1.8 : 1), frost: st.frost });
   });
@@ -326,7 +328,7 @@ function updateFlight(dt) {
   }
   if (!F.over && save.kills >= KING_AT && !F.king && !boss && !calm && (F.kingT -= dt) < 0) { F.king = true; spawnFoe('koenig'); banner('König Kralle kommt!', 3); say('Achtung! König Kralle kommt!'); sfx.boss(); }
   for (const e of [...F.foes]) updateFoe(e, dt);
-  updateTrail(dt);
+  updateTrail(dt); updateBalls(dt);
 
   for (const s of F.shots) {
     s.t -= dt;
@@ -429,6 +431,7 @@ function drawFlight() {
     const l = Math.hypot(q.vx, q.vy) || 1, n = q.rocket ? 20 : 46;
     beam(q.x - q.vx / l * n, q.y - q.vy / l * n, q.x, q.y, q.c, q.w || 1.3);
   }
+  for (const b of F.balls) if (vis(b, 200)) drawBall(b);
   for (const b of F.bombs) { glowDot(b.x, b.y, 46, [200, 90, 255]); ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(T * 5); ctx.fillStyle = '#ffeccd'; for (let i = 0; i < 3; i++) { ctx.rotate(TAU / 3); ctx.beginPath(); ctx.moveTo(8, -7); ctx.quadraticCurveTo(28, -6, 22, 14); ctx.quadraticCurveTo(20, 2, 8, 5); ctx.fill(); } ctx.restore(); }
   for (const i of F.items) {
     if (i.part) {
