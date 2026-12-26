@@ -6,7 +6,7 @@
 // ===================================================================
 function throwBall(p, st, pal, dir, tilt) {
   const a = p.tower ? p.aim : (dir > 0 ? tilt : Math.PI - tilt) + p.rot, c = Math.cos(a), n = Math.sin(a), z = p.size;
-  F.balls.push({ x: p.x + c * 70 * z, y: p.y + 8 + n * 70 * z, vx: c * 900, vy: n * 900,
+  F.balls.push({ x: p.x + c * 70 * z, y: p.y + 8 + n * 70 * z, vx: c * 900 + (p.tower ? 0 : extra(p)), vy: n * 900,
     c: pal.rainbow ? hue(T * .5 % 1) : pal.p[0], dmg: st.gun.dmg + (p.giant ? 1 : 0), r: p.giant ? 40 : 26, aim: p.tower ? 0 : st.aim, frost: st.frost, wish: st.gun.wish, hit: new Set(), tail: [] });
 }
 function updateBalls(dt) {

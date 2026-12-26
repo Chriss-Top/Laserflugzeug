@@ -74,15 +74,19 @@ function hunt(p, dt) {
   if (goal && Math.hypot(goal.x - b.x, goal.y - b.y) < goal.d.r * .8 + 26) { goal.wT = T + .5; hitFoe(goal, 3, b.x, b.y); }
 }
 
-// ---- Bild: türkise Kugel mit goldenem Stern und kleinen Flügeln ----
+// ---- Bild: oben rot, unten weiß, mit goldener Welle, goldenem Stern und kleinen Flügeln ----
 function drawWishBall(x, y, r, tail) {
   if (tail) tail.forEach(([a, b], i) => { const k = i / tail.length; ctx.fillStyle = rgb([255, 225, 120], k * .4); ctx.beginPath(); ctx.arc(a, b, r * (.2 + k * .55), 0, TAU); ctx.fill(); });
-  glowDot(x, y, r * 2, [70, 235, 215], .9);
+  glowDot(x, y, r * 2, [255, 190, 120], .9);
   const flap = Math.sin(T * 18) * .35;
   ctx.fillStyle = '#fff4e4'; ctx.strokeStyle = '#ffc933'; ctx.lineWidth = 2;
   for (const s of [-1, 1]) { ctx.save(); ctx.translate(x + s * r * .75, y - r * .2); ctx.scale(s, 1); ctx.rotate(-.5 + flap); for (const [l, a] of [[1.15, 0], [.85, .45]]) { ctx.beginPath(); ctx.ellipse(r * l * .5, 0, r * l * .55, r * .24, a, 0, TAU); ctx.fill(); ctx.stroke(); } ctx.restore(); }
-  const g = ctx.createRadialGradient(x - r * .35, y - r * .4, 1, x, y, r);
-  g.addColorStop(0, '#d8fff6'); g.addColorStop(.45, '#38d9c5'); g.addColorStop(1, '#0d6f86');
+  const wave = () => ctx.bezierCurveTo(x - r * .4, y - r * .4, x + r * .4, y + r * .4, x + r, y);
+  ctx.fillStyle = '#fffaf2'; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#f0383f'; ctx.beginPath(); ctx.moveTo(x - r, y); wave(); ctx.arc(x, y, r, 0, Math.PI, true); ctx.fill();
+  ctx.strokeStyle = '#ffc933'; ctx.lineWidth = r * .13; ctx.beginPath(); ctx.moveTo(x - r, y); wave(); ctx.stroke();
+  const g = ctx.createRadialGradient(x - r * .35, y - r * .45, 1, x, y, r);
+  g.addColorStop(0, 'rgba(255,255,255,.7)'); g.addColorStop(.4, 'rgba(255,255,255,0)'); g.addColorStop(.7, 'rgba(60,10,60,0)'); g.addColorStop(1, 'rgba(60,10,60,.45)');
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
   ctx.fillStyle = '#ffd94a'; ctx.strokeStyle = '#a85a00'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; starPath(x, y + r * .04, r * .62); ctx.fill(); ctx.stroke();
 }

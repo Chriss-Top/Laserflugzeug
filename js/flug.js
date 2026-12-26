@@ -5,6 +5,8 @@
 //  Taste in Flugrichtung = schneller)
 // ===================================================================
 const SINK = 38, DIVE = 260;
+const FAST = 2.3;             // so viel schneller mit Taste in Flugrichtung
+const extra = (p) => (p.land || p.loop || p.nose ? 0 : p.st.speed * (p.boost - 1) * Math.cos(p.yaw));   // Geschosse nehmen das Tempo mit
 const KING_AT = 15;           // so viele Krallenflieger bis König Kralle kommt
 const BOSS_CALLS = 3;         // so oft darf man pro Flug den Chef rufen
 let F = null;                 // alles, was zu einem Flug gehört
@@ -237,6 +239,7 @@ function fire(p, st, pal) {
     const c = Math.cos(p.rot), q = Math.sin(p.rot), x = s.x - p.x, y = s.y - p.y, vx = s.vx, vy = s.vy;
     s.x = p.x + x * c - y * q; s.y = p.y + x * q + y * c; s.vx = vx * c - vy * q; s.vy = vx * q + vy * c;
   }
+  for (const s of F.shots.slice(n0)) s.vx += extra(p);
   sfx.laser(g.dmg);
 }
 
@@ -297,7 +300,7 @@ function updateMe(p, i, dt) {
   // Taste gegen die Flugrichtung: umdrehen. Taste in Flugrichtung: schneller, solange sie gedrückt ist.
   if (!p.circ && turn && turn !== facing(p)) { p.circ = facing(p); p.left = Math.PI; }
   const fast = !p.circ && turn === facing(p);
-  p.boost += ((fast ? 1.4 : 1) - p.boost) * Math.min(1, dt * 5);
+  p.boost += ((fast ? FAST : 1) - p.boost) * Math.min(1, dt * 5);
   turnStep(p, st.omega, dt); banked(p, dt);
   p.look += (facing(p) - p.look) * Math.min(1, dt * 1.2);
   if (i.roll && p.roll <= 0 && p.rollCd <= 0) { p.roll = .8; p.rollCd = 1.6; p.inv = Math.max(p.inv, .9); sfx.roll(); }
