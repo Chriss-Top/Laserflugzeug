@@ -230,8 +230,19 @@ const FOES = {
       ...mirror([0, 1, 2, 3].map(i => face([[60 - i * 7, -8, 5 + i * 3.4], [53 - i * 7, -8, 8 + i * 3.4], [57 - i * 7, -19, 7 + i * 3.4]], BONE)))], { fx: 12, fy: -20, fz: 17, h: 12, claw: 46, ex: 44, ey: 11, ez: 13, er: 9.5, fl: [[-60, 8, 0, 13], [-14, -4, 60, 9], [-14, -4, -60, 9]] }) }
 };
 // König Kralle: der Chef mit Krone
-FOES.koenig = Object.assign({}, FOES.chef, { name: 'König Kralle', hp: 1, speed: 150, r: 125, sc: 2.5, king: 1, coins: 60, pal: [[150, 80, 255], GOLD, [255, 240, 160]],
+FOES.koenig = Object.assign({}, FOES.chef, { name: 'König Kralle', hp: 14, bombs: 2, speed: 160, r: 125, sc: 2.5, king: 1, coins: 60, pal: [[150, 80, 255], GOLD, [255, 240, 160]],
   model: { parts: [...FOES.chef.model.parts, { key: 'krone', faces: [0, 1, 2, 3, 4, 5].map(i => { const a = i / 6 * TAU, b = (i + 1) / 6 * TAU, c = (a + b) / 2; return face([[14 + Math.cos(a) * 15, 24, Math.sin(a) * 14], [14 + Math.cos(b) * 15, 24, Math.sin(b) * 14], [14 + Math.cos(b) * 16, 34, Math.sin(b) * 15], [14 + Math.cos(c) * 20, 50, Math.sin(c) * 18], [14 + Math.cos(a) * 16, 34, Math.sin(a) * 15]], GOLD); }) }] } });
+
+// Riesenchef: noch größer als der König, mit Hörnern und drei Kugeln auf einmal
+FOES.riese = Object.assign({}, FOES.chef, { name: 'Riesenchef', hp: 45, bombs: 3, speed: 135, r: 165, sc: 3.3, giant: 1, coins: 60, pal: [[90, 255, 140], [255, 80, 60], [255, 235, 120]],
+  model: { parts: [...FOES.chef.model.parts, { key: 'horn', faces: mirror([...loft([[30, 12, 6, 6, 14], [36, 32, 5, 5, 24], [52, 48, .5, .5, 24]], 5, BONE), face([[-6, 22, 5], [-14, 48, 9], [-22, 20, 5]], 1), face([[-26, 19, 4], [-36, 40, 7], [-42, 15, 4]], 1)]) }] } });
+// Angreifer im Blitzangriff und im Feuerschwall
+FOES.blitz = { name: 'Blitzkralle', hp: 4, speed: 285, r: 46, sc: .9, coins: 3, loot: ['eng.krallen', 'tail.krallen'], wave: 1,
+  pal: [[255, 236, 80], [90, 200, 255], [255, 255, 210]],
+  model: foe([[70, -3, 1, 1], [34, 0, 9, 9], [-6, 0, 11, 10], [-48, 3, 4, 4]], 6, [...batWing(0, 8, 70, .12, 66), fin([[-18, 8], [-56, 36], [-44, 3]], 1, 1)], { fx: 14, fy: -8, fz: 7, h: 9, claw: 24, ex: 38, ey: 5, ez: 7, er: 6 }) };
+FOES.feuer = { name: 'Feuerkralle', hp: 4, speed: 165, r: 46, sc: .92, coins: 3, loot: ['wing.krallen', 'cock.krallen'], wave: 1,
+  pal: [[255, 110, 40], [255, 50, 60], [255, 230, 110]],
+  model: foe([[48, -3, 1, 1], [28, 0, 13, 12], [0, 1, 17, 15], [-36, 4, 6, 6]], 6, [...batWing(2, 11, 74, .22, 24), fin([[6, 14], [-14, 40], [-20, 12]], 1, 1), fin([[-20, 10], [-44, 34], [-36, 5]], 1, 1)], { fx: 10, fy: -12, fz: 9, h: 9, claw: 25, ex: 31, ey: 7, ez: 9, er: 7 }) };
 
 // Laserfarben zum Aussuchen: [Hauptfarbe, Zweitfarbe, Glas]
 const PAINTS = [

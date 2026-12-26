@@ -20,8 +20,10 @@ Auf dem Tablet lässt sich die Seite zum Startbildschirm hinzufügen (`manifest.
    - **Krallenball** (Ballkanone): fliegt geradeaus durch alle Gegner hindurch.
    - **Wunschball:** hat eigene Knöpfe (Tasten 1 bis 7, Spieler 2 Ziffernblock) mit den Teilen aus dem Weltall. Er fliegt los und holt, worauf man drückt.
      Ist das Teil schon angebaut, bringt er 5 Münzen. Mit dem Krallenknopf jagt er alle Krallenflieger, bis man noch einmal drückt.
-5. **Ziel:** Nach 15 abgeschossenen Krallenfliegern (Kronenbalken) kommt **König Kralle**. Wer ihn erwischt, hat gewonnen.
-6. **Weltall:** Ganz weit nach oben fliegen. Dort gibt es keine Krallenflieger, aber sechs Kugelplaneten mit eigener Schwerkraft.
+5. **Große Angriffe:** Nach 5 abgeschossenen Krallenfliegern kommt der **Blitzangriff** (5 schnelle Gegner auf einmal), nach 10 der **Feuerschwall** (8 Gegner auf einmal).
+   Kurz nach dem Sieg über König Kralle kommt der **Riesenchef**, der stärkste Gegner.
+6. **Ziel:** Nach 15 abgeschossenen Krallenfliegern (Kronenbalken) kommt **König Kralle**. Wer ihn erwischt, hat gewonnen.
+7. **Weltall:** Ganz weit nach oben fliegen. Dort gibt es keine Krallenflieger, aber sechs Kugelplaneten mit eigener Schwerkraft.
    Einfach dagegenfliegen zum Landen, mit links und rechts um den Planeten fahren, mit *Steigen* wieder abheben.
    Auf jedem Planeten steht ein Teil, das es nur dort gibt:
 
@@ -85,6 +87,7 @@ dass Browser keine alten Dateien weiterbenutzen. Das Spiel sieht beim Start und 
 - `js/teile.js`: alle Bauteile, Gegner, Preise und Werte
 - `js/zeichnen.js`: 3D-Darstellung und Landschaft
 - `js/wunsch.js`: Wunschball und Ballauswahl
+- `js/angriff.js`: Blitzangriff, Feuerschwall und Riesenchef
 - `js/ball.js`: Ballkanone
 - `js/turm.js`: Laserturm auf der Werkstatt
 - `js/weltall.js`: Planeten und ihre besonderen Teile

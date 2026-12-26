@@ -4,7 +4,7 @@
 // ===================================================================
 const KEY = 'laserflugzeug-v1';
 const emptyBuild = () => ({ body: null, wing: null, tail: null, cock: null, eng: null, gun: null, def: [], star: [] });
-const newSave = () => ({ coins: 0, own: {}, fresh: {}, build: emptyBuild(), paint: 0, two: false, build2: emptyBuild(), paint2: 3, kills: 0, bosses: 0, kings: 0, met: 0, mute: false, flip: false });
+const newSave = () => ({ coins: 0, own: {}, fresh: {}, build: emptyBuild(), paint: 0, two: false, build2: emptyBuild(), paint2: 3, kills: 0, bosses: 0, kings: 0, wave: 0, waveLeft: 0, riese: 0, met: 0, mute: false, flip: false });
 let save = newSave(), scene = 'shop', touch = navigator.maxTouchPoints > 0 && matchMedia('(any-pointer: coarse)').matches;
 try {
   const s = JSON.parse(localStorage.getItem(KEY));
@@ -17,6 +17,7 @@ try {
     }
     if (save.kings || save.bosses) for (const k of ['gun.ball', 'gun.wunsch']) if (!save.own[k]) save.own[k] = save.fresh[k] = 1;      // Chef schon früher besiegt
     if (save.own['gun.ball'] && !save.ballIn) { save.ballIn = 1; for (const b of [save.build, save.build2]) if (b.gun) b.gun = 'ball'; }      // einmalig gleich einbauen
+    if (save.kings && s.riese === undefined) save.riese = 1;                       // König schon früher besiegt: Riesenchef kommt
     if (!PAINTS[save.paint]) save.paint = 0;
     if (!PAINTS[save.paint2]) save.paint2 = 3;
   }

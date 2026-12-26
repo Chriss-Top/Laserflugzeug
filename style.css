@@ -107,6 +107,7 @@ h1 { position: relative; margin: 0; font-size: clamp(24px, 4vw, 38px); font-weig
 #hearts .sh { color: #6fe3ff; }
 #king { position: absolute; left: 50%; top: calc(72px + var(--t)); translate: -50%; display: flex; gap: 8px; align-items: center; color: var(--sun); }
 #king > div { width: min(220px, 34vw); height: 14px; border-radius: 8px; background: #170a28b3; overflow: hidden; }
+#wave { position: absolute; left: calc(100% + 10px); white-space: nowrap; font-size: 20px; font-weight: 700; text-shadow: 0 2px 0 #170a28; }
 #king b { display: block; height: 100%; width: 0; border-radius: 8px; background: var(--sun); transition: width .5s; }
 .wishes { position: absolute; left: calc(12px + var(--l)); top: calc(118px + var(--t)); display: grid; grid-template-columns: repeat(2, 60px); gap: 8px; }
 .two .wishes { top: calc(140px + var(--t)); }
