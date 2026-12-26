@@ -5,9 +5,9 @@
 //  hüpft am Boden weiter. Er verschwindet erst weit außerhalb des Bildes.
 // ===================================================================
 function throwBall(p, st, pal, dir, tilt) {
-  const a = p.tower ? p.aim : (dir > 0 ? tilt : Math.PI - tilt) + (p.land ? p.rot : 0), c = Math.cos(a), n = Math.sin(a), z = p.size;
+  const a = p.tower ? p.aim : (dir > 0 ? tilt : Math.PI - tilt) + p.rot, c = Math.cos(a), n = Math.sin(a), z = p.size;
   F.balls.push({ x: p.x + c * 70 * z, y: p.y + 8 + n * 70 * z, vx: c * 900, vy: n * 900,
-    c: pal.rainbow ? hue(T * .5 % 1) : pal.p[0], dmg: st.gun.dmg + (p.giant ? 1 : 0), r: p.giant ? 40 : 26, aim: p.tower ? 0 : st.aim, frost: st.frost, hit: new Set(), tail: [] });
+    c: pal.rainbow ? hue(T * .5 % 1) : pal.p[0], dmg: st.gun.dmg + (p.giant ? 1 : 0), r: p.giant ? 40 : 26, aim: p.tower ? 0 : st.aim, frost: st.frost, wish: st.gun.wish, hit: new Set(), tail: [] });
 }
 function updateBalls(dt) {
   for (const b of F.balls) {
@@ -27,12 +27,8 @@ function updateBalls(dt) {
   }
   F.balls = F.balls.filter(b => F.ps.some(p => Math.hypot(b.x - p.x, b.y - p.y) < 3200));      // längst nicht mehr zu sehen
 }
-// Der erste Chefflieger ist besiegt: Der Ball wird sofort eingebaut und kann gleich geschossen werden
-function takeKingBall() {
-  save.ballIn = 1;
-  for (const p of F.ps) { const b = buildOf(p.id); b.gun = 'ball'; p.st = planeStats(b); p.model = planeModel(b); p.cd = 0; }
-}
 function drawBall(b) {          // sieht aus wie der Ball von König Kralle, mit Ring in der Farbe des Spielers
+  if (b.wish) return drawWishBall(b.x, b.y, b.r, b.tail);
   const c = [200, 90, 255];
   b.tail.forEach(([x, y], i) => { const k = i / b.tail.length; ctx.fillStyle = rgb(c, k * .35); ctx.beginPath(); ctx.arc(x, y, b.r * (.3 + k * .6), 0, TAU); ctx.fill(); });
   drawClawBall(b.x, b.y, b.r / 24);

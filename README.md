@@ -16,7 +16,10 @@ Auf dem Tablet lässt sich die Seite zum Startbildschirm hinzufügen (`manifest.
 2. **Fliegen:** Münzen sammeln (ganz oben gibt es große für 5) und Krallenflieger abschießen. Sie stürzen ab und zerschellen.
 3. **Aufrüsten:** Ihre Bauteile liegen danach in der Werkstatt, andere kauft man mit Münzen. Zurück geht es jederzeit.
 4. **Chef rufen:** Knopf oder Taste **B**, dreimal pro Flug. Jeder Chefflieger ist stärker als der vorige und bringt ein goldenes Teil.
-   Der erste bringt auch die **Ballkanone**, sie wird sofort eingebaut (auch am Laserturm). Ihr Ball fliegt geradeaus durch getroffene Gegner hindurch.
+   Nach jedem Sieg über Chef oder König sucht man sich einen Ball aus (später in der Werkstatt unter *Kanone* wechselbar):
+   - **Krallenball** (Ballkanone): fliegt geradeaus durch alle Gegner hindurch.
+   - **Wunschball:** hat eigene Knöpfe (Tasten 1 bis 7, Spieler 2 Ziffernblock) mit den Teilen aus dem Weltall. Er fliegt los und holt, worauf man drückt.
+     Ist das Teil schon angebaut, bringt er 5 Münzen. Mit dem Krallenknopf jagt er alle Krallenflieger, bis man noch einmal drückt.
 5. **Ziel:** Nach 15 abgeschossenen Krallenfliegern (Kronenbalken) kommt **König Kralle**. Wer ihn erwischt, hat gewonnen.
 6. **Weltall:** Ganz weit nach oben fliegen. Dort gibt es keine Krallenflieger, aber sechs Kugelplaneten mit eigener Schwerkraft.
    Einfach dagegenfliegen zum Landen, mit links und rechts um den Planeten fahren, mit *Steigen* wieder abheben.
@@ -54,6 +57,10 @@ In der Werkstatt oben auf **Laserturm** drücken (oder Taste L). Dann steuert ma
 die draußen herumfliegen: dorthin tippen, wo es hinschießen soll, oder mit links/rechts zielen und mit der Lasertaste schießen.
 Münzen, Bauteile und der Kronenbalken zählen genauso wie im Flug. Zu zweit hat jeder einen eigenen Turm. Der Werkstatt kann nichts passieren.
 
+## Kunstflug
+
+Steigen oder Tauchen mehrmals hintereinander drücken: Der Winkel wird jedes Mal steiler. Viermal schnell: nach oben ein **Looping**, nach unten ein gerader **Sturzflug**.
+
 ## Zu zweit
 
 In der Werkstatt oben auf die **zwei Figuren** drücken. Jeder baut sein eigenes Flugzeug (mit den Knöpfen 1 und 2 wechseln, oder Taste P).
@@ -77,6 +84,7 @@ dass Browser keine alten Dateien weiterbenutzen. Das Spiel sieht beim Start und 
 
 - `js/teile.js`: alle Bauteile, Gegner, Preise und Werte
 - `js/zeichnen.js`: 3D-Darstellung und Landschaft
+- `js/wunsch.js`: Wunschball und Ballauswahl
 - `js/ball.js`: Ballkanone
 - `js/turm.js`: Laserturm auf der Werkstatt
 - `js/weltall.js`: Planeten und ihre besonderen Teile

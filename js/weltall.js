@@ -68,12 +68,15 @@ function takeGifts(p) {
     const g = giftOf(o); if (owns(g)) continue;
     const a = giftAt(o);
     if (Math.hypot(p.x - a.x, p.y - a.y) > 74 + 20 * p.size) continue;
-    save.own[g.key] = 1;
-    const b = buildOf(p.id); if (!b.star.includes(g.id)) b.star.push(g.id);           // sofort eingebaut
-    p.st = planeStats(b); p.model = planeModel(b);
-    puff(a.x, a.y, [255, 230, 120], 40, 460, 9); sfx.loot(); store(); hud();
-    banner(g.name + '!', 3.4, g); say(g.name + '! ' + g.tip);
+    installStar(p, g, a.x, a.y);
   }
+}
+function installStar(p, g, x, y) {                    // Weltraumteil bekommen und sofort einbauen
+  save.own[g.key] = 1;
+  const b = buildOf(p.id); if (!b.star.includes(g.id)) b.star.push(g.id);
+  p.st = planeStats(b); p.model = planeModel(b);
+  puff(x, y, [255, 230, 120], 40, 460, 9); sfx.loot(); store(); hud();
+  banner(g.name + '!', 3.4, g); say(g.name + '! ' + g.tip);
 }
 
 // ---- Was die Planetenteile im Flug tun ----

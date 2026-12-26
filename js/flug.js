@@ -17,7 +17,7 @@ const closest = (o) => { const a = alive(); return a.length < 2 ? a[0] || F.p : 
 function newPilot(id) {
   const st = planeStats(buildOf(id)), x = save.two ? 60 + id * 110 : 60;
   return { id, st, model: planeModel(buildOf(id)), pal: PAINTS[paintOf(id)], x, y: groundY(x) - 60, vy: -190 - id * 60, yaw: 0, circ: 0, left: 0, z: 0, bank: 0, look: 1,
-    hp: st.hp, inv: 3, cd: 0, roll: 0, rollCd: 0, sh: st.shield ? 1 : 0, shT: 0, rocket: 3, drone: 1, power: 1, out: 0, land: null, esc: 0, rot: 0, size: 1, giant: false, boost: 1 };
+    hp: st.hp, inv: 3, cd: 0, roll: 0, rollCd: 0, sh: st.shield ? 1 : 0, shT: 0, rocket: 3, drone: 1, power: 1, out: 0, land: null, esc: 0, rot: 0, size: 1, giant: false, boost: 1, steep: 0, tapT: 9, quick: 0, tapDir: 0, loop: 0, nose: 0, hunt: false, hb: null };
 }
 function startFlight(turret = false) {
   scene = 'fly';
@@ -25,12 +25,13 @@ function startFlight(turret = false) {
   const ps = crew().map(newPilot);
   F = {
     turret, ps, p: ps[0], seed: Math.random() * 99, t: 0, over: 0, calls: BOSS_CALLS, spawn: 9, king: false, kingT: 4, help: touch ? 5 : 11, shake: 0,
-    foes: [], shots: [], bombs: [], coins: [], items: [], bits: [], fx: [], texts: [], trail: [], balls: [], tip: 22, chunks: new Set(), cam: { x: 60 - view().vw * .3, y: 720 - WORLD_H }
+    foes: [], shots: [], bombs: [], coins: [], items: [], bits: [], fx: [], texts: [], trail: [], balls: [], wishes: [], tip: 22, chunks: new Set(), cam: { x: 60 - view().vw * .3, y: 720 - WORLD_H }
   };
   if (turret) { ps.forEach(towerize); F.spawn = .8; F.cam = { x: -view().vw / 2, y: 720 - WORLD_H }; }
   document.body.classList.toggle('turret', turret);
   $('hud').hidden = false; $('shop').hidden = true;
   document.querySelectorAll('.pad').forEach((d, i) => { if (save.two) d.style.setProperty('--pc', rgb(PAINTS[paintOf(i)].p[0])); else d.style.removeProperty('--pc'); });
+  document.querySelectorAll('.wishes').forEach(b => { b.hidden = true; });
   showHelp();
   document.querySelectorAll('.pad .big kbd').forEach((k, i) => { k.textContent = i ? '.' : save.two ? 'R' : 'G'; });
   clearInput(); hud();
@@ -63,6 +64,7 @@ function hud() {
     return '<div class="' + (p.out ? 'out' : '') + '">' + h + '</div>';
   }).join('');
   document.querySelectorAll('.pad .big').forEach((b, i) => { b.hidden = !(F.ps[i] && F.ps[i].st.big); });
+  showWishes();
   $('fCoins').textContent = save.coins;
   [...$('bBoss').querySelectorAll('i')].forEach((d, i) => d.classList.toggle('used', i >= F.calls));
   $('bBoss').disabled = !F.calls;
@@ -187,7 +189,8 @@ function crash(e) {
   const won = [], take = (p) => { save.own[p.key] = 1; save.fresh[p.key] = 1; won.push(p); };
   if (e.d.boss) {
     save.bosses++;
-    if (!owns(PART['gun.ball'])) { take(PART['gun.ball']); takeKingBall(); }
+    for (const k of ['gun.ball', 'gun.wunsch']) if (!owns(PART[k])) take(PART[k]);
+    save.ballIn = 1;
     for (let i = 0; i < (e.d.king ? 2 : 1); i++) { const g = ['gun', 'wing', 'eng', 'body', 'cock', 'tail'].map(k => PART[k + '.gold']).find(p => !owns(p)); if (g) take(g); }
   } else {
     const l = e.d.loot.map(k => PART[k]).find(p => !owns(p));
@@ -195,14 +198,15 @@ function crash(e) {
     else if (Math.random() < .4) { const rest = Object.values(PART).filter(p => typeof p.price === 'number' && !owns(p)); if (rest.length) take(rest[Math.floor(Math.random() * rest.length)]); }
   }
   won.forEach((p, i) => F.items.push({ part: p, x: e.x + i * 60, y: gy - 40, vy: -170, t: 0 }));
-  if (won.length) { const names = won.map(p => p.name).join(' und '); setTimeout(() => { if (scene === 'fly') { banner('Neues Teil: ' + names + '!', 3.2, won[0]); say(won[0] === PART['gun.ball'] ? 'Jetzt hast du die Ballkanone! Schieß los!' : 'Neues Bauteil in der Werkstatt: ' + names); sfx.loot(); } }, 700); }
-  if (e.d.king) { save.kings++; save.kills = 0; F.king = false; F.kingT = 6; const ball = won.includes(PART['gun.ball']); setTimeout(() => winKing(ball), 3600); }
-  else if (e.d.boss) setTimeout(() => { if (scene === 'fly' && !won.length) banner('Chefflieger besiegt!', 2.4); }, 500);
+  if (won.length) { const names = won.map(p => p.name).join(' und '); setTimeout(() => { if (scene === 'fly') { banner('Neues Teil: ' + names + '!', 3.2, won[0]); say('Neues Bauteil in der Werkstatt: ' + names); sfx.loot(); } }, 700); }
+  if (e.d.king) { save.kings++; save.kills = 0; F.king = false; F.kingT = 6; setTimeout(function win() { paused() ? setTimeout(win, 400) : winKing(); }, 3600); }
+  else if (e.d.boss) later(3.6, () => chooseBall());
+  if (e.d.boss && !e.d.king) setTimeout(() => { if (scene === 'fly' && !won.length) banner('Chefflieger besiegt!', 2.4); }, 500);
   store(); hud();
 }
-function winKing(ball) {
-  sfx.win(); say('Du hast König Kralle erwischt!' + (ball ? ' Jetzt hast du seinen Ball! Schieß ihn ab!' : ''));
-  dialog(icon('crown', 'big') + '<h2>Du hast König Kralle erwischt!</h2><p>Du bist der beste Laserflieger der Welt.' + (save.kings > 1 ? ' Schon ' + save.kings + ' Mal gewonnen!' : '') + (ball ? ' Jetzt hast du seinen Ball! Schieß ihn ab!' : '') + '</p>', [['Weiterfliegen', null, 1], ['Zur Werkstatt', goHome]]);
+function winKing() {
+  sfx.win(); say('Du hast König Kralle erwischt!');
+  dialog(icon('crown', 'big') + '<h2>Du hast König Kralle erwischt!</h2><p>Du bist der beste Laserflieger der Welt.' + (save.kings > 1 ? ' Schon ' + save.kings + ' Mal gewonnen!' : '') + '</p>', [['Weiterfliegen', () => { if (scene === 'fly' && !F.over) chooseBall(); }, 1], ['Zur Werkstatt', goHome]]);
 }
 function hurtMe(p) {
   p.inv = 2; F.shake = 8;
@@ -221,7 +225,7 @@ function hurtMe(p) {
 const nearest = (x, y, dir, range) => { let b = null, bd = range; for (const e of F.foes) { if (e.fall) continue; const dx = e.x - x, d = Math.hypot(dx, e.y - y); if (d < bd && (!dir || dx * dir > -30)) { b = e; bd = d; } } return b; };
 function shoot(x, y, dir, ang, dmg, c, aim, o) { F.shots.push(Object.assign({ x, y, vx: Math.cos(ang) * dir * 980, vy: Math.sin(ang) * 980, dmg, c, aim, t: 1 }, o)); }
 function fire(p, st, pal) {
-  const n0 = F.shots.length, z = p.size, g = st.gun, dir = facing(p), tilt = clamp(p.vy / 900, -.25, .25);
+  const n0 = F.shots.length, z = p.size, g = st.gun, dir = facing(p), tilt = p.loop || p.nose ? 0 : clamp(p.vy / 900, -.25, .25);
   p.cd = g.cd;
   if (g.ball) throwBall(p, st, pal, dir, tilt);
   else g.rays.forEach((r, i) => {
@@ -229,7 +233,7 @@ function fire(p, st, pal) {
     shoot(p.x + dir * 55 * z, p.y + 8 + off * z, dir, tilt + a, g.dmg + (p.giant ? 1 : 0), g.rainbow ? hue((T * .8 + i * .2) % 1) : g.id === 'gold' ? GOLD : pal.rainbow ? hue((T * .5) % 1) : pal.p[0], st.aim, { w: (g.dmg > 1 ? 1.5 : 1) * (p.giant ? 1.8 : 1), frost: st.frost });
   });
   if (st.rear) shoot(p.x - dir * 50, p.y - 10, -dir, 0, 1, pal.p[1], st.aim, { w: .9 });
-  if (p.land) for (const s of F.shots.slice(n0)) {     // auf dem Planeten schräg stehend schießen
+  if (Math.abs(p.rot) > .05) for (const s of F.shots.slice(n0)) {     // schräg: auf Planeten, steil oder im Looping
     const c = Math.cos(p.rot), q = Math.sin(p.rot), x = s.x - p.x, y = s.y - p.y, vx = s.vx, vy = s.vy;
     s.x = p.x + x * c - y * q; s.y = p.y + x * q + y * c; s.vx = vx * c - vy * q; s.vy = vx * q + vy * c;
   }
@@ -249,15 +253,47 @@ function comeBack(p, dt) {
     puff(p.x, p.y, p.pal.p[0], 26, 320, 6); sfx.done(); hud();
   }
 }
+// Kunstflug: Mehrmals hintereinander steigen oder tauchen drücken macht den Winkel jedes Mal steiler.
+// Viermal schnell: nach oben ein Looping, nach unten ein gerader Sturzflug. Gibt true zurück, solange die Figur läuft.
+const QUICK = .4, LOOP = 1.15;
+function stunts(p, i, dt) {
+  const dir = i.flap ? -1 : i.dive ? 1 : 0, f = facing(p);
+  if (p.loop) {
+    p.loop += dt; const a = Math.min(1, p.loop / LOOP) * TAU;
+    p.x += Math.cos(a) * 640 * f * dt; p.y = Math.min(p.y - Math.sin(a) * 640 * dt, groundY(p.x) - 34 * p.size); p.rot = -f * a; p.vy = 0; p.power = 1.4;
+    if (p.loop >= LOOP) { p.loop = 0; p.rot = 0; p.steep = 0; p.tapT = 9; p.vy = -60; }
+  } else if (p.nose) {
+    p.nose += dt; p.vy = Math.min(820, p.vy + 1900 * dt); p.y += p.vy * dt; p.x += f * 40 * dt; p.power = 1.4;
+    p.rot += (f * Math.PI / 2 - p.rot) * Math.min(1, dt * 14);
+    if (groundY(p.x) - p.y < 230 || p.nose > .9 && !i.dive || dir < 0 && p.nose > .2) { p.nose = 0; p.steep = 0; p.quick = 0; p.tapT = 9; p.vy = 160; }     // fängt sich vor dem Boden ab
+    pullOf(p, dt);
+  } else {
+    p.tapT += dt;
+    if (dir && dir !== p.was && F.t > 1.3) {
+      const on = dir === p.tapDir;
+      p.steep = on && p.tapT < .8 ? Math.min(3, p.steep + 1) : 0;
+      p.quick = on && p.tapT < QUICK ? p.quick + 1 : 1; p.tapDir = dir; p.tapT = 0;
+      if (p.quick >= 4 && !p.circ && !F.over) {
+        p.quick = 0;
+        if (dir < 0) { p.loop = .001; label(p.x, p.y - 100, 'Looping!', '#ffe35c'); sfx.roll(); }
+        else if (groundY(p.x) - p.y > 300) { p.nose = .001; p.vy = Math.max(p.vy, 200); label(p.x, p.y - 100, 'Sturzflug!', '#ffe35c'); sfx.roll(); }
+      }
+    } else if (dir === p.tapDir && dir) p.tapT = Math.min(p.tapT, .3);            // gehalten: Winkel bleibt
+    else if (p.tapT > .8 || dir) p.steep = 0;
+  }
+  p.was = dir;
+  return p.loop || p.nose;
+}
 function updateMe(p, i, dt) {
   const st = p.st, pal = p.pal;
-  if (F.over) i = {}; else if (p.out) return comeBack(p, dt);
+  if (F.over) i = {}; else if (p.out) { p.loop = p.nose = p.steep = 0; return comeBack(p, dt); }
   p.inv -= dt; p.cd -= dt; p.rollCd -= dt;
   if (F.t < 1.1) i.flap = true;                                   // Start aus der Werkstatt
   const turn = i.left ? -1 : i.right ? 1 : 0;
   starPower(p, i, dt);
   if (p.land && F.over) p.land = null;
-  if (p.land) { onPlanet(p, i, turn, dt); } else {
+  if (p.land) { p.loop = p.nose = p.steep = 0; onPlanet(p, i, turn, dt); }
+  else if (!stunts(p, i, dt)) {
   // Taste gegen die Flugrichtung: umdrehen. Taste in Flugrichtung: schneller, solange sie gedrückt ist.
   if (!p.circ && turn && turn !== facing(p)) { p.circ = facing(p); p.left = Math.PI; }
   const fast = !p.circ && turn === facing(p);
@@ -268,19 +304,19 @@ function updateMe(p, i, dt) {
   if (p.roll > 0) p.roll -= dt;
 
   if (F.over) p.vy += 260 * dt;
-  else if (i.flap && !(p.esc > .4 && p.ey > .3)) p.vy = Math.max(-st.climb, p.vy - 900 * dt);
+  else if ((i.flap || p.steep && p.tapDir < 0 && p.tapT < .4 && !i.dive) && !(p.esc > .4 && p.ey > .3)) p.vy = Math.max(-st.climb * (1 + .3 * p.steep), p.vy - 900 * (1 + p.steep) * dt);
   else {
-    const room = groundY(p.x) - 60 - p.y, target = i.dive ? lerp(20, DIVE, clamp((room - 20) / 140, 0, 1)) : lerp(-10, SINK, clamp((room - 40) / 120, 0, 1)) * (p.y < SPACE_Y ? .25 : 1);
+    const room = groundY(p.x) - 60 - p.y, target = i.dive || p.steep && p.tapDir > 0 && p.tapT < .4 ? lerp(20, DIVE * (1 + .4 * p.steep), clamp((room - 20) / 140, 0, 1)) : lerp(-10, SINK, clamp((room - 40) / 120, 0, 1)) * (p.y < SPACE_Y ? .25 : 1);
     p.vy += (target - p.vy) * Math.min(1, dt * (i.dive ? 4 : 2.6));
   }
   p.power += ((i.flap ? 1.25 : i.dive ? .5 : .75) + (fast ? .7 : 0) - p.power) * Math.min(1, dt * 6);
-  p.x += st.speed * (i.dive ? 1.15 : 1) * p.boost * Math.cos(p.yaw) * dt; p.y += p.vy * dt;
+  p.x += st.speed * (i.dive ? 1.15 : 1) * p.boost * Math.cos(p.yaw) * [1, .88, .72, .55][p.steep] * dt; p.y += p.vy * dt;
   if (p.y < TOP_Y) { p.y = TOP_Y; p.vy = Math.max(0, p.vy); }
-  p.rot -= p.rot * Math.min(1, dt * 5); pullOf(p, dt);
+  p.rot += ((p.circ || F.over ? 0 : facing(p) * p.tapDir * p.steep * .24) - p.rot) * Math.min(1, dt * 6); pullOf(p, dt);
   const gy = groundY(p.x) - 34 * p.size;
-  if (p.y > gy) { p.y = gy; if (p.vy > 60 && !F.over) sfx.nope(); p.vy = F.over ? 0 : -170; puff(p.x, gy + 26 * p.size, [255, 200, 120], 6, 200, 4); }
+  if (p.y > gy) { p.y = gy; if (p.vy > 60 && !F.over) sfx.nope(); p.vy = F.over ? 0 : -170; puff(p.x, gy + 26 * p.size, [255, 200, 120], 6, 200, 4); }   // federt weich ab
   }
-  takeGifts(p);   // federt weich ab
+  takeGifts(p);
 
   if (i.fire && st.gun && p.cd <= 0) fire(p, st, pal);
   if (i.fire && !st.gun && !F.noGun) { F.noGun = 1; banner('Bau dir in der Werkstatt eine Laserkanone ein!', 2.8); }
@@ -328,7 +364,7 @@ function updateFlight(dt) {
   }
   if (!F.over && save.kills >= KING_AT && !F.king && !boss && !calm && (F.kingT -= dt) < 0) { F.king = true; spawnFoe('koenig'); banner('König Kralle kommt!', 3); say('Achtung! König Kralle kommt!'); sfx.boss(); }
   for (const e of [...F.foes]) updateFoe(e, dt);
-  updateTrail(dt); updateBalls(dt);
+  updateTrail(dt); updateBalls(dt); updateWishes(dt);
 
   for (const s of F.shots) {
     s.t -= dt;
@@ -421,7 +457,7 @@ function drawFlight() {
     }
     if (p.inv > 0 && F.t > 3 && p.roll <= 0 && !F.over && !p.out && Math.sin(T * 32) > .3) return;
     drawBehind(p); drawRings(p, false);
-    drawModel(ctx, p.model, pose(p, 1.02 * p.size, { rot: p.rot, pal: p.pal.p, rainbow: p.pal.rainbow, power: F.over || p.out ? 0 : p.power, roll: p.roll > 0 ? (1 - p.roll / .8) * TAU * facing(p) : p.bank }));
+    drawModel(ctx, p.model, pose(p, 1.02 * p.size, { rot: p.rot, ...(p.loop || p.nose ? { pitch: 0 } : {}), pal: p.pal.p, rainbow: p.pal.rainbow, power: F.over || p.out ? 0 : p.power, roll: p.roll > 0 ? (1 - p.roll / .8) * TAU * facing(p) : p.bank }));
     if (F.over && Math.random() < .5) smoke(p.x, p.y, [120, 80, 150], 9);
     drawRings(p, true);
     if (p.sh) { const a = .5 + .2 * Math.sin(T * 4); ctx.strokeStyle = rgb([110, 225, 255], a); ctx.lineWidth = 3; ctx.fillStyle = rgb([110, 225, 255], .09); ctx.beginPath(); ctx.ellipse(p.x, p.y - 8, 100 * p.size, 70 * p.size, 0, 0, TAU); ctx.fill(); ctx.stroke(); }
@@ -432,6 +468,7 @@ function drawFlight() {
     beam(q.x - q.vx / l * n, q.y - q.vy / l * n, q.x, q.y, q.c, q.w || 1.3);
   }
   for (const b of F.balls) if (vis(b, 200)) drawBall(b);
+  drawWishes(vis);
   for (const b of F.bombs) drawClawBall(b.x, b.y);
   for (const i of F.items) {
     if (i.part) {

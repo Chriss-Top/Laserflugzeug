@@ -15,7 +15,7 @@ try {
       for (const c of CATS) if (!MULTI.includes(c.k) && b[c.k] && !PART[c.k + '.' + b[c.k]]) b[c.k] = null;
       for (const c of MULTI) b[c] = (b[c] || []).filter(id => PART[c + '.' + id]);
     }
-    if ((save.kings || save.bosses) && !save.own['gun.ball']) save.own['gun.ball'] = save.fresh['gun.ball'] = 1;      // Chef schon früher besiegt
+    if (save.kings || save.bosses) for (const k of ['gun.ball', 'gun.wunsch']) if (!save.own[k]) save.own[k] = save.fresh[k] = 1;      // Chef schon früher besiegt
     if (save.own['gun.ball'] && !save.ballIn) { save.ballIn = 1; for (const b of [save.build, save.build2]) if (b.gun) b.gun = 'ball'; }      // einmalig gleich einbauen
     if (!PAINTS[save.paint]) save.paint = 0;
     if (!PAINTS[save.paint2]) save.paint2 = 3;
@@ -71,6 +71,7 @@ function banner(text, d, part) {
   b.append(text); void b.offsetWidth; b.style.setProperty('--d', d + 's'); b.classList.add('show');
 }
 function dialog(html, buttons) {
+  choiceKeys = null;
   const box = $('dialog').firstElementChild; box.innerHTML = html; clearInput();
   for (const [label, fn, go] of buttons) {
     const b = document.createElement('button'); b.textContent = label; if (go) b.className = 'go';
@@ -103,7 +104,7 @@ function inputs() {
 window.addEventListener('keydown', (e) => {
   if ((e.ctrlKey && !(scene === 'fly' && save.two)) || e.metaKey || e.altKey) return;
   audio();
-  if (paused()) return;
+  if (paused()) { if (choiceKeys) choiceKeys(e.code); return; }
   if (/^(Arrow|Space|Tab)/.test(e.code) && !(scene === 'shop' && e.code === 'Space')) e.preventDefault();
   if (scene === 'fly' && /Enter|Space/.test(e.code)) e.preventDefault();
   if (e.repeat) return;
@@ -111,6 +112,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyU') return flipKeys();
   if (scene === 'shop') return shopKey(e.code);
   keys[e.code] = true; tapped.add(e.code);
+  wishKey(e.code);
   if (e.code === 'KeyB') callBoss();
   else if (e.code === 'Escape' || e.code === 'KeyH') goHome();
   else if (e.code === 'KeyF') toggleFull();
@@ -144,6 +146,7 @@ cv.addEventListener('pointermove', (e) => {
 });
 const up = (e) => { pointers.delete(e.pointerId); if (shop.drag && shop.drag.id === e.pointerId) shop.drag = null; };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+{ const c = $('wishes').cloneNode(true); c.removeAttribute('id'); $('wishes').after(c); buildWishBars(); }
 { const c = $('pad').cloneNode(true); c.removeAttribute('id'); $('pad').after(c); }
 for (const b of document.querySelectorAll('.pad button')) {
   const pl = b.parentNode.id ? 0 : 1;
