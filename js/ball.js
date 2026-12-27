@@ -17,6 +17,7 @@ function updateBalls(dt) {
     }
     b.x += b.vx * dt; b.y += b.vy * dt;
     const g = groundY(b.x) - b.r; if (b.y > g) { b.y = g; b.vy = -Math.max(60, Math.abs(b.vy) * .8); }
+    const o = ceilY(b.x) + b.r; if (b.y < o && STAGE) { b.y = o; b.vy = Math.max(60, Math.abs(b.vy) * .8); }
     b.tail.push([b.x, b.y]); if (b.tail.length > 10) b.tail.shift();
     for (const e of F.foes) {
       if (e.fall || b.hit.has(e) || Math.hypot(e.x - b.x, e.y - b.y) > e.d.r * .8 + b.r) continue;

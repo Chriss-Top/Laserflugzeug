@@ -4,7 +4,7 @@
 // ===================================================================
 const KEY = 'laserflugzeug-v1';
 const emptyBuild = () => ({ body: null, wing: null, tail: null, cock: null, eng: null, gun: null, def: [], star: [] });
-const newSave = () => ({ coins: 0, own: {}, fresh: {}, build: emptyBuild(), paint: 0, two: false, build2: emptyBuild(), paint2: 3, kills: 0, bosses: 0, kings: 0, wave: 0, waveLeft: 0, riese: 0, met: 0, mute: false, flip: false });
+const newSave = () => ({ coins: 0, own: {}, fresh: {}, build: emptyBuild(), paint: 0, two: false, build2: emptyBuild(), paint2: 3, kills: 0, bosses: 0, kings: 0, wave: 0, waveLeft: 0, riese: 0, worlds: {}, cp: {}, met: 0, mute: false, flip: false });
 let save = newSave(), scene = 'shop', touch = navigator.maxTouchPoints > 0 && matchMedia('(any-pointer: coarse)').matches;
 try {
   const s = JSON.parse(localStorage.getItem(KEY));
@@ -52,6 +52,7 @@ const sfx = {
   laser: (d) => tone(d > 1 ? 1100 : 1500, 260, .14, 'sawtooth', .03), hit: () => tone(520, 200, .08, 'square', .035), land: () => { tone(300, 120, .25, 'triangle', .12); tone(500, 900, .2, 'sine', .07, .15); }, coin: () => { tone(1320, 1330, .07, 'sine', .08); tone(1760, 1770, .13, 'sine', .08, .06); },
   fall: () => tone(900, 140, 1.1, 'sine', .07), crash: () => { noise(.7, .5); tone(140, 45, .5, 'triangle', .18); }, ouch: () => { tone(420, 130, .3, 'square', .05); noise(.2, .2); }, shield: () => tone(1400, 500, .4, 'sine', .1),
   roll: () => tone(300, 1100, .4, 'triangle', .08), heart: () => tune([659, 880], .08), loot: () => tune([659, 784, 988, 1319], .09), warn: () => tune([440, 330, 440, 330], .14, .08),
+  mega: () => { tone(1400, 90, .5, 'sawtooth', .07); tone(500, 60, .6, 'square', .05); noise(.35, .12); },
   boss: () => { tone(110, 70, .9, 'sawtooth', .08); tone(98, 60, .9, 'sawtooth', .08, .5); }, bomb: () => tone(220, 480, .25, 'triangle', .06)
 };
 // Vorlesen für Kinder, die noch nicht lesen: nur Stimmen, die auf dem Gerät liegen
@@ -73,7 +74,7 @@ function banner(text, d, part) {
 }
 function dialog(html, buttons) {
   choiceKeys = null;
-  const box = $('dialog').firstElementChild; box.innerHTML = html; clearInput();
+  const box = $('dialog').firstElementChild; box.className = ''; box.innerHTML = html; clearInput();
   for (const [label, fn, go] of buttons) {
     const b = document.createElement('button'); b.textContent = label; if (go) b.className = 'go';
     b.onclick = () => { $('dialog').hidden = true; if (fn) fn(); }; box.append(b);

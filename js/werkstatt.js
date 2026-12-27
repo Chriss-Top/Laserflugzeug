@@ -18,7 +18,7 @@ const isOn = (p) => MULTI.includes(p.cat) ? B()[p.cat].includes(p.id) : B()[p.ca
 const owns = (p) => p.price === 0 || !!save.own[p.key];
 
 function openShop() {
-  scene = 'shop';
+  scene = 'shop'; STAGE = null;
   shop.launch = 0; shop.grow = {}; shop.sparks = [];
   $('shop').hidden = false; $('hud').hidden = true;
   const fresh = Object.keys(save.fresh)[0];
@@ -148,6 +148,7 @@ $('bNew').onclick = () => dialog('<h2>Neu bauen?</h2><p>Deine Münzen und Teile 
     ['Nein, behalten', null, 1], ['Ja, alles löschen', () => { const { flip, mute, two } = save; save = Object.assign(newSave(), { flip, mute, two }); shop.who = 0; shop.cat = 'body'; store(); refreshShop(true); }]])],
   ['Weiterbauen', null]]);
 $('bFly').onclick = launch;
+$('bWorlds').onclick = (e) => { e.currentTarget.blur(); chooseWorld(); };
 $('bTower').onclick = (e) => { e.currentTarget.blur(); startTower(); };
 function launch() {
   if (!ready() || shop.launch || scene !== 'shop') return;
@@ -160,6 +161,7 @@ function shopKey(c) {
   if (c === 'Tab' || c === 'KeyE') selectCat(CATS[(i + 1) % CATS.length].k);
   else if (c === 'KeyF' || c === 'KeyS') launch();
   else if (c === 'KeyL') startTower();
+  else if (c === 'KeyW') chooseWorld();
   else if (c === 'KeyP' && save.two) setWho(1 - shop.who);
   else if (/^Digit[1-6]$/.test(c)) { const p = PARTS[shop.cat][+c[5] - 1]; if (p) usePart(p, $('cards').querySelectorAll('.card')[+c[5] - 1]); }
   else if (c === 'ArrowRight' || c === 'ArrowLeft') {

@@ -140,7 +140,8 @@ function starPath(x, y, r) {
 // ===================================================================
 let WORLD_H = 720;            // sichtbare Höhe, zu zweit 920 (weiter weg)
 const TOP_Y = -4700;
-function groundY(x) { return 610 + 28 * Math.sin(x * .0021) + 18 * Math.sin(x * .0053 + 1.3) + 8 * Math.sin(x * .013 + .4); }
+let STAGE = null;              // gerade geflogene Welt (welten.js), sonst zu Hause
+function groundY(x) { if (STAGE) return stageFloor(x); return 610 + 28 * Math.sin(x * .0021) + 18 * Math.sin(x * .0053 + 1.3) + 8 * Math.sin(x * .013 + .4); }
 
 const skyTop = (up, sp) => rgb(mix(mix([44, 22, 92], [12, 5, 34], up), [8, 3, 24], sp));
 function drawSky(w, h, up, sp = 0) {   // up: 0 = am Boden, 1 = ganz oben; sp: 1 = Weltall
@@ -176,6 +177,7 @@ function drawCloud(x, y, s, a) {
 
 // alles in Weltkoordinaten, cam = linke obere Ecke
 function drawWorld(cam, vw) {
+  if (STAGE) return drawStage(cam, vw);
   const up = clamp((720 - WORLD_H - cam.y) / 1700, 0, 1);
   const sp = clamp((-1500 - cam.y) / 700, 0, 1);
   drawSky(vw, WORLD_H, up, sp);

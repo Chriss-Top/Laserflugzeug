@@ -59,6 +59,20 @@ In der Werkstatt oben auf **Laserturm** drücken (oder Taste L). Dann steuert ma
 die draußen herumfliegen: dorthin tippen, wo es hinschießen soll, oder mit links/rechts zielen und mit der Lasertaste schießen.
 Münzen, Bauteile und der Kronenbalken zählen genauso wie im Flug. Zu zweit hat jeder einen eigenen Turm. Der Werkstatt kann nichts passieren.
 
+## Welten
+
+In der Werkstatt auf **Welten** drücken (oder Taste W): Ein langer Flug nach rechts durch Engstellen bis zum Zieltor. Dort wartet ein Torwächter, danach öffnet sich das Tor.
+Vier Fahnen unterwegs merken sich, wie weit man schon war. Jede geschaffte Welt gibt Münzen und öffnet die nächste.
+
+| Welt | Gegner |
+|---|---|
+| Wüstenwelt | Sandkralle, Krallenskorpion, Wüstenwächter |
+| Eiswelt | Eiskralle, Schneebrummer, Eiswächter |
+| Dschungelwelt | Krallenwespe, Krallenkäfer, Dschungelwächter |
+| Vulkanwelt | Lavafledermaus, Magmabrummer, Vulkanwächter |
+
+Die **Riesenlaserkanone** (1000 Münzen) besiegt jeden Gegner mit einem Treffer, auch alle Chefs.
+
 ## Kunstflug
 
 Steigen oder Tauchen mehrmals hintereinander drücken: Der Winkel wird jedes Mal steiler. Viermal schnell: nach oben ein **Looping**, nach unten ein gerader **Sturzflug**.
@@ -88,6 +102,7 @@ dass Browser keine alten Dateien weiterbenutzen. Das Spiel sieht beim Start und 
 - `js/zeichnen.js`: 3D-Darstellung und Landschaft
 - `js/wunsch.js`: Wunschball und Ballauswahl
 - `js/angriff.js`: Blitzangriff, Feuerschwall und Riesenchef
+- `js/welten.js`: Welten, Engstellen, Ziel und Riesenlaser
 - `js/ball.js`: Ballkanone
 - `js/turm.js`: Laserturm auf der Werkstatt
 - `js/weltall.js`: Planeten und ihre besonderen Teile

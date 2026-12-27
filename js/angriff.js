@@ -51,7 +51,7 @@ function waitPoint(e, p) {
 // Kugeln eines Gegners, bei mehreren als Fächer
 function throwBomb(e, n) {
   const a = F.turret ? F.p : closest(e), w = Math.atan2(a.y - e.y, a.x - e.x);
-  for (let i = 0; i < n; i++) { const q = w + (i - (n - 1) / 2) * .34; F.bombs.push({ x: e.x + facing(e) * 60 * e.d.sc, y: e.y, vx: Math.cos(q) * 190, vy: Math.sin(q) * 190, t: 6, fire: e.type === 'feuer' }); }
+  for (let i = 0; i < n; i++) { const q = w + (i - (n - 1) / 2) * .34; F.bombs.push({ x: e.x + facing(e) * 60 * e.d.sc, y: e.y, vx: Math.cos(q) * 190, vy: Math.sin(q) * 190, t: 6, fire: e.type === 'feuer' || e.d.fire, col: e.d.orb }); }
   sfx.bomb();
 }
 function drawFireBall(b) {

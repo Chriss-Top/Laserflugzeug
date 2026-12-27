@@ -28,6 +28,7 @@ function updateTower(p, i, dt) {
   }
   if (!(finger || i.fire || i.flap) || p.cd > 0) return;
   p.kick = 1;
+  if (p.st.gun && p.st.gun.mega) { p.cd = p.st.gun.cd; return shootMega(p, p.aim, p.x + Math.cos(p.aim) * 110, p.y + Math.sin(p.aim) * 110); }
   if (p.st.gun && p.st.gun.ball) { p.cd = p.st.gun.cd; throwBall(p, p.st, p.pal, 1, 0); return sfx.laser(3); }
   p.cd = TOWER_CD;
   // Zielhilfe: ist ein Gegner fast in der Schusslinie, dorthin schießen
