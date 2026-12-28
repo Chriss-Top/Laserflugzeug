@@ -32,7 +32,7 @@ function startFlight(turret = false, world = -1) {
   };
   if (turret) { ps.forEach(towerize); F.spawn = .8; F.cam = { x: -view().vw / 2, y: 720 - WORLD_H }; }
   if (STAGE) {                                       // ab der letzten Fahne
-    const x = STAGE.len * (save.cp[STAGE.id] || 0); F.spawn = 5; F.cam.x += x;
+    const x = STAGE.len * Math.min(.9, save.cp[STAGE.id] || 0); F.spawn = 5; F.cam.x += x;
     for (const p of ps) { p.x += x; p.y = groundY(p.x) - 60; }
   }
   document.body.classList.toggle('turret', turret); document.body.classList.toggle('stage', !!STAGE);

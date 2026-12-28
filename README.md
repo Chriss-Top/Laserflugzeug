@@ -62,7 +62,7 @@ Münzen, Bauteile und der Kronenbalken zählen genauso wie im Flug. Zu zweit hat
 ## Welten
 
 In der Werkstatt auf **Welten** drücken (oder Taste W): Ein langer Flug nach rechts durch Engstellen bis zum Zieltor. Dort wartet ein Torwächter, danach öffnet sich das Tor.
-Vier Fahnen unterwegs merken sich, wie weit man schon war. Jede geschaffte Welt gibt Münzen und öffnet die nächste.
+Vier Fahnen unterwegs merken sich, wie weit man schon war. Jede geschaffte Welt gibt Münzen. Alle Welten sind von Anfang an offen.
 
 | Welt | Gegner |
 |---|---|

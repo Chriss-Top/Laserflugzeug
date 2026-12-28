@@ -4,13 +4,13 @@
 //  Jede Welt hat eigene Landschaft, eigene Gegner und einen Torwächter.
 // ===================================================================
 const WORLDS = [
-  { id: 'wueste', name: 'Wüstenwelt', len: 40000, foes: ['skorpion', 'sandvogel'], guard: 'g0', coins: 100, gap: 350,
+  { id: 'wueste', name: 'Wüstenwelt', len: 20000, foes: ['skorpion', 'sandvogel'], guard: 'g0', coins: 100, gap: 350,
     sky: ['#3b2a7a', '#c4567c', '#ff9a5c', '#ffd98a'], sun: [255, 236, 170], far: '#c96a5e', mid: '#a04a58', rock: '#7a3348', edge: '#ffc46b', dust: [255, 214, 140] },
-  { id: 'eis', name: 'Eiswelt', len: 48000, foes: ['eisvogel', 'schneeball'], guard: 'g1', coins: 150, gap: 330,
+  { id: 'eis', name: 'Eiswelt', len: 24000, foes: ['eisvogel', 'schneeball'], guard: 'g1', coins: 150, gap: 330,
     sky: ['#0b1c52', '#1f5a9c', '#5fb4d8', '#d2f3ff'], sun: [235, 250, 255], far: '#5b9fcb', mid: '#3c78b0', rock: '#23508c', edge: '#e2fbff', dust: [255, 255, 255] },
-  { id: 'dschungel', name: 'Dschungelwelt', len: 56000, foes: ['wespe', 'kaefer'], guard: 'g2', coins: 200, gap: 315,
+  { id: 'dschungel', name: 'Dschungelwelt', len: 28000, foes: ['wespe', 'kaefer'], guard: 'g2', coins: 200, gap: 315,
     sky: ['#0c2f3d', '#13685e', '#5cb06a', '#e8f09a'], sun: [250, 255, 190], far: '#2f8a62', mid: '#1d6650', rock: '#143f35', edge: '#8df07a', dust: [230, 255, 120] },
-  { id: 'vulkan', name: 'Vulkanwelt', len: 64000, foes: ['lavamaus', 'magma'], guard: 'g3', coins: 300, gap: 300,
+  { id: 'vulkan', name: 'Vulkanwelt', len: 32000, foes: ['lavamaus', 'magma'], guard: 'g3', coins: 300, gap: 300,
     sky: ['#14060f', '#4a0f26', '#a92a2c', '#ff8a3c'], sun: [255, 120, 60], far: '#6e2233', mid: '#4a1427', rock: '#230a16', edge: '#ff6a2a', dust: [255, 150, 60] }
 ];
 {
@@ -63,7 +63,7 @@ function stageChunk(i) {                 // Münzen führen durch die Engstellen
 }
 
 // ---- Ablauf ----
-const MARKS = [.25, .5, .75, .95];
+const MARKS = [.25, .5, .75, .9];
 function startStage(i) {
   if (scene === 'shop' && (shop.launch || !ready())) return;
   if (scene === 'shop') { store(); shop.grow = {}; }
@@ -100,22 +100,21 @@ function finishStage() {
   const i = WORLDS.indexOf(STAGE), w = STAGE, first = !save.worlds[w.id], next = WORLDS[i + 1];
   F.done = 1; save.worlds[w.id] = 1; save.cp[w.id] = save.cp['g' + w.id] = 0;
   gain(w.coins * (first ? 2 : 1), F.p.x, F.p.y); store(); sfx.win(); say('Du hast die ' + w.name + ' geschafft!');
-  dialog(icon('flag', 'big') + '<h2>' + w.name + ' geschafft!</h2><p>Dafür gibt es ' + w.coins * (first ? 2 : 1) + ' Münzen.' + (next ? '' : ' Du hast alle Welten geschafft!') + '</p>',
+  dialog(icon('flag', 'big') + '<h2>' + w.name + ' geschafft!</h2><p>Dafür gibt es ' + w.coins * (first ? 2 : 1) + ' Münzen.' + (first && WORLDS.every(q => save.worlds[q.id]) ? ' Du hast alle Welten geschafft!' : '') + '</p>',
     [...(next ? [['Weiter: ' + next.name, () => startStage(i + 1), 1]] : []), ['Zur Werkstatt', goHome, !next]]);
 }
 function chooseWorld() {
   if (scene !== 'shop' || shop.launch) return;
   if (!ready()) { banner('Bau zuerst dein Flugzeug fertig!', 2); return say('Bau zuerst dein Flugzeug fertig!'); }
-  const open = (i) => !i || save.worlds[WORLDS[i - 1].id];
   dialog('<h2>Wohin fliegen wir?</h2>', [...WORLDS.map((w, i) => [w.name, () => startStage(i)]), ['Zurück', null]]);
   const box = $('dialog').firstElementChild, bs = [...box.querySelectorAll('button')]; box.classList.add('wide');
   WORLDS.forEach((w, i) => {
-    const b = bs[i], m = save.cp[w.id]; b.className = 'pick'; b.disabled = !open(i);
-    b.innerHTML = '<canvas></canvas><span>' + w.name + '<small>' + (!open(i) ? 'Erst ' + WORLDS[i - 1].name + ' schaffen' : save.worlds[w.id] ? 'Geschafft!' : m ? 'Weiter ab ' + 'Fahne ' + (MARKS.indexOf(m) + 1) : 'Los gehts!') + '</small></span>' + (save.worlds[w.id] ? icon('check', 'ok') : '');
+    const b = bs[i], m = save.cp[w.id]; b.className = 'pick';
+    b.innerHTML = '<canvas></canvas><span>' + w.name + '<small>' + (save.worlds[w.id] ? 'Geschafft!' : m ? 'Weiter ab ' + 'Fahne ' + MARKS.filter(q => q <= m).length : 'Los gehts!') + '</small></span>' + (save.worlds[w.id] ? icon('check', 'ok') : '');
     const c = b.firstChild, d = FOES[w.foes[0]]; c.style.background = 'linear-gradient(' + w.sky.join() + ')';
     const part = d.model.parts[0]; drawThumb(c, part.faces, t => part.dyn(t, {}), { p: d.pal });
   });
-  choiceKeys = (code) => { const m = /^(?:Digit|Numpad)([1-4])$/.exec(code); if (m && !bs[m[1] - 1].disabled) bs[m[1] - 1].click(); };
+  choiceKeys = (code) => { const m = /^(?:Digit|Numpad)([1-4])$/.exec(code); if (m) bs[m[1] - 1].click(); };
 }
 
 // ---- Bild ----
